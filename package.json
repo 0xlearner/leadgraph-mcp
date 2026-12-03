@@ -1,0 +1,53 @@
+{
+  "name": "leadgraph-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for local lead generation: find businesses on Google Maps, check their websites and social accounts (are they still active?), and find the people who run them on LinkedIn. Scored, explained, exportable to CSV or Neo4j.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "leadgraph-mcp": "dist/stdio.js"
+  },
+  "main": "dist/server.js",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "node dist/stdio.js",
+    "prepare": "tsc -p tsconfig.json",
+    "dev:worker": "npx -y wrangler@4.170.0 dev",
+    "deploy": "npx -y wrangler@4.170.0 deploy"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "lead-generation",
+    "google-maps",
+    "linkedin",
+    "instagram",
+    "social-media",
+    "apify"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "placegraph-mcp": "github:0xlearner/placegraph-mcp#8739496dc508d6b2d41d3ed6ee151e1087d0a5c0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0xlearner/leadgraph-mcp.git"
+  },
+  "mcpName": "io.github.0xlearner/leadgraph-mcp"
+}

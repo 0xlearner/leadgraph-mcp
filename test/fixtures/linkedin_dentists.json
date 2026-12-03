@@ -1,0 +1,1951 @@
+[
+ {
+  "dataType": "company",
+  "url": "https://www.linkedin.com/company/daylight-dental/",
+  "name": "Daylight Dental South Austin",
+  "hydrated": true,
+  "search": null,
+  "slug": "daylight-dental",
+  "website": "https://www.daylightdental.com",
+  "size": "11-50 employees",
+  "industry": "Dentists"
+ },
+ {
+  "dataType": "company",
+  "url": "https://www.linkedin.com/company/38th-street-dental/",
+  "name": "38th Street Dental",
+  "hydrated": true,
+  "search": null,
+  "slug": "38th-street-dental",
+  "website": "http://www.myaustindds.com",
+  "size": "11-50 employees",
+  "industry": "Wellness and Fitness Services"
+ },
+ {
+  "dataType": "company",
+  "url": "https://www.linkedin.com/company/breezeoralcare/",
+  "name": "Breeze",
+  "hydrated": true,
+  "search": null,
+  "slug": "breezeoralcare",
+  "website": "https://www.breezeoralcare.com",
+  "size": "51-200 employees",
+  "industry": "Wellness and Fitness Services"
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/xen-vickers-rs",
+  "name": "Xen Vickers",
+  "headline": "",
+  "location": "Marion, Indiana, United States",
+  "company": "",
+  "current_companies": [],
+  "experience": [],
+  "websites": [],
+  "hydrated": true,
+  "search": null,
+  "fromCompany": "https://www.linkedin.com/company/38th-street-dental/"
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/reese-dunmore-rt",
+  "name": "Reese Dunmore",
+  "headline": "",
+  "location": "Austin, Texas, United States",
+  "company": "Daylight Dental South Austin",
+  "current_companies": [
+   "Daylight Dental South Austin"
+  ],
+  "experience": [
+   {
+    "company": "Daylight Dental South Austin",
+    "company_url": "https://www.linkedin.com/company/daylight-dental/",
+    "title": "",
+    "location": "Austin, Texas, United States",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": null,
+  "fromCompany": "https://www.linkedin.com/company/daylight-dental/"
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/umber-abbott-ru",
+  "name": "Umber Abbott,DDS,FAGD",
+  "headline": "",
+  "location": "Austin, Texas, United States",
+  "company": "Nobel Biocare",
+  "current_companies": [
+   "Nobel Biocare"
+  ],
+  "experience": [
+   {
+    "company": "Nobel Biocare",
+    "company_url": "https://www.linkedin.com/company/nobel-biocare/",
+    "title": "",
+    "location": "Austin, TEXAS",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [
+   "http://www.myaustindds.com"
+  ],
+  "hydrated": true,
+  "search": null,
+  "fromCompany": "https://www.linkedin.com/company/38th-street-dental/"
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/yael-ellison-rv",
+  "name": "Yael Ellison",
+  "headline": "",
+  "location": "Austin, Texas Metropolitan Area",
+  "company": "38th Street Dental",
+  "current_companies": [
+   "38th Street Dental"
+  ],
+  "experience": [
+   {
+    "company": "38th Street Dental",
+    "company_url": null,
+    "title": "",
+    "location": "38th Street Dental",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [
+   "http://myaustindds.com"
+  ],
+  "hydrated": true,
+  "search": null,
+  "fromCompany": "https://www.linkedin.com/company/38th-street-dental/"
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/zion-langley-rw",
+  "name": "Zion Langley",
+  "headline": "",
+  "location": "United States",
+  "company": "Lydian Dental",
+  "current_companies": [
+   "Lydian Dental"
+  ],
+  "experience": [
+   {
+    "company": "Lydian Dental",
+    "company_url": "https://www.linkedin.com/company/breezeoralcare/",
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": null,
+  "fromCompany": "https://www.linkedin.com/company/breezeoralcare/"
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/avery-stanton-rx",
+  "name": "Avery Stanton",
+  "headline": "",
+  "location": "Magnolia, Texas, United States",
+  "company": "38th Street Dental",
+  "current_companies": [
+   "38th Street Dental"
+  ],
+  "experience": [
+   {
+    "company": "38th Street Dental",
+    "company_url": "https://www.linkedin.com/company/38th-street-dental/",
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": null,
+  "fromCompany": "https://www.linkedin.com/company/38th-street-dental/"
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/blake-brook-ry",
+  "name": "Blake Brook",
+  "headline": "",
+  "location": "Austin, Texas Metropolitan Area",
+  "company": "Breeze",
+  "current_companies": [
+   "Breeze"
+  ],
+  "experience": [
+   {
+    "company": "Breeze",
+    "company_url": "https://www.linkedin.com/company/breezeoralcare/",
+    "title": "",
+    "location": "Austin, Texas Metropolitan Area",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": null,
+  "fromCompany": "https://www.linkedin.com/company/breezeoralcare/"
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/casey-irving-rz",
+  "name": "Casey Irving",
+  "headline": "",
+  "location": "Tempe, Arizona, United States",
+  "company": "Lydian Dental",
+  "current_companies": [
+   "Lydian Dental"
+  ],
+  "experience": [
+   {
+    "company": "Lydian Dental",
+    "company_url": "https://www.linkedin.com/company/breezeoralcare/",
+    "title": "",
+    "location": "United States",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": null,
+  "fromCompany": "https://www.linkedin.com/company/breezeoralcare/"
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/dana-prescott-s0",
+  "name": "Dana Prescott",
+  "headline": "",
+  "location": "Gilbert, Arizona, United States",
+  "company": "Lydian Dental",
+  "current_companies": [
+   "Lydian Dental"
+  ],
+  "experience": [
+   {
+    "company": "Lydian Dental",
+    "company_url": "https://www.linkedin.com/company/breezeoralcare/",
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": null,
+  "fromCompany": "https://www.linkedin.com/company/breezeoralcare/"
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/harper-prescott-s1",
+  "name": "Harper Prescott",
+  "headline": "Founder at Swish Dental",
+  "location": "Austin, Texas, United States",
+  "company": "Swish Dental",
+  "current_companies": [
+   "Swish Dental"
+  ],
+  "experience": [
+   {
+    "company": "Swish Dental",
+    "company_url": "https://www.linkedin.com/company/swish-dental/",
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Swish Dental Downtown\"",
+   "position": 4,
+   "title": "Dr. Harper Prescott - Founder at Swish Dental"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/elliot-whitlock-s2",
+  "name": "Elliot Whitlock",
+  "headline": "ASC Clinical Director",
+  "location": "Austin, Texas, United States",
+  "company": "Austin Eye",
+  "current_companies": [
+   "Austin Eye"
+  ],
+  "experience": [
+   {
+    "company": "Austin Eye",
+    "company_url": null,
+    "title": "",
+    "location": "Austin, TX",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Clinical Director\" \"Austin\"",
+   "position": 4,
+   "title": "Elliot Whitlock - ASC Clinical Director"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/avery-abbott-s3",
+  "name": "Avery Abbott",
+  "headline": "Preventive, Restorative & Cosmetic Dentistry",
+  "location": "Austin, Texas Metropolitan Area",
+  "company": "",
+  "current_companies": [],
+  "experience": [],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Avery Abbott\" \"Austin\"",
+   "position": 1,
+   "title": "Avery Abbott - Preventive, Restorative & Cosmetic Dentistry"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/frankie-fairway-s4",
+  "name": "Frankie Fairway",
+  "headline": "Dental Hygienist at ATX Family Dental",
+  "location": "Bryan, Texas, United States",
+  "company": "ATX Family Dental",
+  "current_companies": [
+   "ATX Family Dental"
+  ],
+  "experience": [
+   {
+    "company": "ATX Family Dental",
+    "company_url": null,
+    "title": "",
+    "location": "Austin, TX 78704",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"ATX Family Dental\"",
+   "position": 2,
+   "title": "Frankie Fairway - Dental Hygienist at ATX Family Dental"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/gray-merritt-s5",
+  "name": "Gray Merritt",
+  "headline": "Registered Dental Hygienist at The ...",
+  "location": "Summerside, Prince Edward Island, Canada",
+  "company": "Polished Dental Hygiene Clinic",
+  "current_companies": [
+   "Polished Dental Hygiene Clinic"
+  ],
+  "experience": [
+   {
+    "company": "Polished Dental Hygiene Clinic",
+    "company_url": "https://www.linkedin.com/company/polished-dental-hygiene-clinic/",
+    "title": "",
+    "location": "Summerside, Prince Edward Island, Canada",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"The Dental Centre\"",
+   "position": 1,
+   "title": "Gray Merritt - Registered Dental Hygienist at The ..."
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/indy-whitlock-s6",
+  "name": "Indy Whitlock",
+  "headline": "Product Manager at Brock Grain Systems",
+  "location": "Goshen, Indiana, United States",
+  "company": "Brock Grain Systems",
+  "current_companies": [
+   "Brock Grain Systems"
+  ],
+  "experience": [
+   {
+    "company": "Brock Grain Systems",
+    "company_url": "https://www.linkedin.com/company/brockgrain/",
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Indy Whitlock\" \"Austin\"",
+   "position": 1,
+   "title": "Indy Whitlock - Product Manager at Brock Grain Systems"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/harper-thorne-s7",
+  "name": "Harper Thorne",
+  "headline": "Student at University of South Florida",
+  "location": "Greater Tampa Bay Area",
+  "company": "Tampa Cardiac Specialists",
+  "current_companies": [],
+  "experience": [
+   {
+    "company": "Tampa Cardiac Specialists",
+    "company_url": null,
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": false
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Jordan Fairway\" \"Austin\"",
+   "position": 9,
+   "title": "Harper Thorne - Student at University of South Florida"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/indy-calder-s8",
+  "name": "Indy Calder",
+  "headline": "Higher Education Strategy & Operations ...",
+  "location": "Austin, Texas, United States",
+  "company": "",
+  "current_companies": [],
+  "experience": [],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Jordan Fairway\" \"Austin\"",
+   "position": 1,
+   "title": "Indy Calder - Higher Education Strategy & Operations ..."
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/jordan-jessup-s9",
+  "name": "Jordan Jessup",
+  "headline": "Dental Laboratory Technician at The Tooth Maker",
+  "location": "United States",
+  "company": "The Tooth Maker",
+  "current_companies": [
+   "The Tooth Maker"
+  ],
+  "experience": [
+   {
+    "company": "The Tooth Maker",
+    "company_url": null,
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"The Tooth\"",
+   "position": 4,
+   "title": "Jordan Jessup - Dental Laboratory Technician at The Tooth Maker"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/kai-quarry-sa",
+  "name": "Kai Quarry",
+  "headline": "Home of Dentistry Beyond the ...",
+  "location": "Wichita Falls, Texas, United States",
+  "company": "Implant Dentistry & Perio Rehab with Dr. William Neale",
+  "current_companies": [
+   "Implant Dentistry & Perio Rehab with Dr. William Neale"
+  ],
+  "experience": [
+   {
+    "company": "Implant Dentistry & Perio Rehab with Dr. William Neale",
+    "company_url": "https://www.linkedin.com/company/implant-dentistry-perio-rehab/",
+    "title": "",
+    "location": "2106-A Virginia Drive, Wichita Falls, Tx",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"The Tooth\"",
+   "position": 2,
+   "title": "Jordan Yarrow. Neale, DDS, Quarry - Home of Dentistry Beyond the ..."
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/logan-thorne-sb",
+  "name": "Logan Thorne",
+  "headline": "",
+  "location": "Belmont, North Carolina, United States",
+  "company": "Logan Thorne",
+  "current_companies": [
+   "Logan Thorne"
+  ],
+  "experience": [
+   {
+    "company": "Logan Thorne",
+    "company_url": null,
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Logan Thorne\" \"Austin\"",
+   "position": 10,
+   "title": "sale marketing at Logan Thorne"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/logan-thorne-sc",
+  "name": "Logan Thorne",
+  "headline": "Marketing and Communications",
+  "location": "Austin, Texas, United States",
+  "company": "City of Austin",
+  "current_companies": [
+   "City of Austin"
+  ],
+  "experience": [
+   {
+    "company": "City of Austin",
+    "company_url": "https://www.linkedin.com/company/city-of-austin/",
+    "title": "",
+    "location": "Austin, Texas, United States",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Logan Thorne\" \"Austin\"",
+   "position": 1,
+   "title": "Logan Thorne - Marketing and Communications"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/logan-yarrow-sd",
+  "name": "Logan Yarrow",
+  "headline": "Rda at Lucent Dentistry",
+  "location": "Austin, Texas, United States",
+  "company": "Lucent Dentistry",
+  "current_companies": [
+   "Lucent Dentistry"
+  ],
+  "experience": [
+   {
+    "company": "Lucent Dentistry",
+    "company_url": "https://www.linkedin.com/company/lucent-dentistry/",
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Lucent Dentistry\"",
+   "position": 1,
+   "title": "Logan Yarrow - Rda at Lucent Dentistry"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/morgan-garnett-se",
+  "name": "Morgan Garnett",
+  "headline": "",
+  "location": "Dallas, Texas, United States",
+  "company": "Lucent Dentistry",
+  "current_companies": [
+   "Lucent Dentistry"
+  ],
+  "experience": [
+   {
+    "company": "Lucent Dentistry",
+    "company_url": "https://www.linkedin.com/company/lucent-dentistry/",
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Lucent Dentistry\"",
+   "position": 3,
+   "title": "Morgan Garnett"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/noel-norwood-sf",
+  "name": "Noel Norwood",
+  "headline": "Dental Office Manager at Lucent dentistry",
+  "location": "Austin, Texas, United States",
+  "company": "Lucent dentistry",
+  "current_companies": [
+   "Lucent dentistry"
+  ],
+  "experience": [
+   {
+    "company": "Lucent dentistry",
+    "company_url": null,
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Lucent Dentistry\"",
+   "position": 2,
+   "title": "Noel Norwood - Dental Office Manager at Lucent dentistry"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/morgan-calder-sg",
+  "name": "Morgan Calder",
+  "headline": "Senior Account Manager at Quest Software",
+  "location": "Argyle, Texas, United States",
+  "company": "Quest Software",
+  "current_companies": [
+   "Quest Software"
+  ],
+  "experience": [
+   {
+    "company": "Quest Software",
+    "company_url": "https://www.linkedin.com/company/quest-software/",
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Morgan Calder\" \"Austin\"",
+   "position": 1,
+   "title": "Morgan Calder - Senior Account Manager at Quest Software"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/noel-jessup-sh",
+  "name": "Noel Jessup",
+  "headline": "Director of Product",
+  "location": "Greater Seattle Area",
+  "company": "Levi Strauss & Co.",
+  "current_companies": [
+   "Levi Strauss & Co."
+  ],
+  "experience": [
+   {
+    "company": "Levi Strauss & Co.",
+    "company_url": null,
+    "title": "",
+    "location": "San Fransisco",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Noel Jessup\" \"Austin\"",
+   "position": 3,
+   "title": "Noel Jessup - Director of Product - Levi'Yarrow Strauss & Co"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/noel-jessup-si",
+  "name": "Noel Jessup",
+  "headline": "IT Leadership, Financial Services, Payments ...",
+  "location": "Greater St. Louis",
+  "company": "Leidos",
+  "current_companies": [
+   "Leidos"
+  ],
+  "experience": [
+   {
+    "company": "Leidos",
+    "company_url": "https://www.linkedin.com/company/leidos/",
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Noel Jessup\" \"Austin\"",
+   "position": 1,
+   "title": "Noel Jessup - IT Leadership, Financial Services, Payments ..."
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/oakley-upton-sj",
+  "name": "Oakley Upton",
+  "headline": "dental asst at austin dental works",
+  "location": "Austin, Texas, United States",
+  "company": "austin dental works",
+  "current_companies": [
+   "austin dental works"
+  ],
+  "experience": [
+   {
+    "company": "austin dental works",
+    "company_url": null,
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Austin Dental Works\"",
+   "position": 2,
+   "title": "Oakley Upton - dental asst at austin dental works"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/parker-dunmore-sk",
+  "name": "Parker Dunmore",
+  "headline": "Dental Assistant at Austin Dental Works",
+  "location": "Round Rock, Texas, United States",
+  "company": "Austin Dental Works",
+  "current_companies": [
+   "Austin Dental Works"
+  ],
+  "experience": [
+   {
+    "company": "Austin Dental Works",
+    "company_url": null,
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Austin Dental Works\"",
+   "position": 1,
+   "title": "Parker Dunmore - Dental Assistant at Austin Dental Works"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/morgan-calder-sl",
+  "name": "Morgan Calder",
+  "headline": "Data Entry Specialist at Landcare Australia",
+  "location": "New South Wales, Australia",
+  "company": "Landcare Australia",
+  "current_companies": [
+   "Landcare Australia"
+  ],
+  "experience": [
+   {
+    "company": "Landcare Australia",
+    "company_url": "https://www.linkedin.com/company/landcare-australia-ltd/",
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Morgan Calder\" \"Austin\"",
+   "position": 4,
+   "title": "Morgan Calder - Data Entry Specialist at Landcare Australia"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/morgan-calder-sm",
+  "name": "Morgan Calder",
+  "headline": "",
+  "location": "Sheffield, England, United Kingdom",
+  "company": "Taziker Industrial Services",
+  "current_companies": [
+   "Taziker Industrial Services"
+  ],
+  "experience": [
+   {
+    "company": "Taziker Industrial Services",
+    "company_url": "https://www.linkedin.com/company/taziker-is/",
+    "title": "",
+    "location": "England, United Kingdom",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Morgan Calder\" \"Austin\"",
+   "position": 3,
+   "title": "Morgan Calder"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/quinn-kimball-sn",
+  "name": "Quinn Kimball",
+  "headline": "Treatment Coordinator",
+  "location": "Austin, Texas, United States",
+  "company": "Austin Dental Works",
+  "current_companies": [
+   "Austin Dental Works"
+  ],
+  "experience": [
+   {
+    "company": "Austin Dental Works",
+    "company_url": "https://www.linkedin.com/company/austin-dental-works/",
+    "title": "",
+    "location": "Austin, Texas Metropolitan Area",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Austin Dental Works\"",
+   "position": 7,
+   "title": "Quinn Kimball - Treatment Coordinator"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/reese-radley-so",
+  "name": "Reese Radley",
+  "headline": "First Officer at Delta Air Lines Boeing 757/767",
+  "location": "Plainfield, Indiana, United States",
+  "company": "Delta Air Lines",
+  "current_companies": [
+   "Delta Air Lines"
+  ],
+  "experience": [
+   {
+    "company": "Delta Air Lines",
+    "company_url": "https://www.linkedin.com/company/delta-air-lines/",
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Quinn Garnett\" \"Austin\"",
+   "position": 1,
+   "title": "Reese Radley - First Officer at Delta Air Lines Boeing 757/767"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/umber-kimball-sp",
+  "name": "Umber Kimball, D.M.D.",
+  "headline": "Dentist at Elite Dentistry austin tx",
+  "location": "Austin, Texas, United States",
+  "company": "Elite Dentistry",
+  "current_companies": [
+   "Elite Dentistry"
+  ],
+  "experience": [
+   {
+    "company": "Elite Dentistry",
+    "company_url": null,
+    "title": "",
+    "location": "Austin,TX",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [
+   "www.elite-dentistry.net"
+  ],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Elite Dentistry Cosmetic & Implant Center of ATX\"",
+   "position": 1,
+   "title": "Umber Kimball, D.M.D. - Dentist at Elite Dentistry austin tx"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/sage-abbott-sq",
+  "name": "Sage Abbott",
+  "headline": "",
+  "location": "Austin, Texas, United States",
+  "company": "Sage Abbott DDS",
+  "current_companies": [
+   "Sage Abbott DDS"
+  ],
+  "experience": [
+   {
+    "company": "Sage Abbott DDS",
+    "company_url": null,
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Elite Dentistry Cosmetic & Implant Center of ATX\"",
+   "position": 5,
+   "title": "Dentist at Sage Abbott DDS"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/taylor-holloway-sr",
+  "name": "Taylor Holloway",
+  "headline": "General Manager, Banana Republic at Gap Inc. ...",
+  "location": "Plainfield, Illinois, United States",
+  "company": "Rodan + Fields",
+  "current_companies": [
+   "Rodan + Fields"
+  ],
+  "experience": [
+   {
+    "company": "Rodan + Fields",
+    "company_url": "https://www.linkedin.com/company/rodan-fields/",
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Quinn Garnett\" \"Austin\"",
+   "position": 9,
+   "title": "Taylor Holloway - General Manager, Banana Republic at Gap Inc. ..."
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/umber-kimball-ss",
+  "name": "Umber Kimball",
+  "headline": "Software Engineer @ Austin Sensing Company",
+  "location": "United States",
+  "company": "Austin Sensing Company",
+  "current_companies": [
+   "Austin Sensing Company"
+  ],
+  "experience": [
+   {
+    "company": "Austin Sensing Company",
+    "company_url": "https://www.linkedin.com/company/oureon-technologies/",
+    "title": "",
+    "location": "Austin, Texas, United States",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Umber Kimball\" \"Austin\"",
+   "position": 3,
+   "title": "Umber Kimball - Software Engineer @ Austin Sensing Company"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/umber-kimball-st",
+  "name": "Umber Kimball",
+  "headline": "Software Engineer",
+  "location": "Rosemead, California, United States",
+  "company": "DocuSign",
+  "current_companies": [
+   "DocuSign"
+  ],
+  "experience": [
+   {
+    "company": "DocuSign",
+    "company_url": "https://www.linkedin.com/company/docusign/",
+    "title": "",
+    "location": "Los Angeles Metropolitan Area",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Umber Kimball\" \"Austin\"",
+   "position": 7,
+   "title": "Umber Kimball - Software Engineer"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/umber-orchard-su",
+  "name": "Umber Orchard",
+  "headline": "Senior Software Engineer at Amazon",
+  "location": "Austin, Texas, United States",
+  "company": "Amazon",
+  "current_companies": [
+   "Amazon"
+  ],
+  "experience": [
+   {
+    "company": "Amazon",
+    "company_url": "https://www.linkedin.com/company/amazon/",
+    "title": "",
+    "location": "Austin, Texas, United States",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Reese Norwood\" \"Austin\"",
+   "position": 1,
+   "title": "Norwood kumar Orchard - Senior Software Engineer at Amazon"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/vale-vickers-sv",
+  "name": "Vale Vickers",
+  "headline": "Data & AI Technology Leader",
+  "location": "Washington DC-Baltimore Area",
+  "company": "ICF",
+  "current_companies": [
+   "ICF"
+  ],
+  "experience": [
+   {
+    "company": "ICF",
+    "company_url": "https://www.linkedin.com/company/icf-international/",
+    "title": "",
+    "location": "Washington DC-Baltimore Area",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Reese Norwood\" \"Austin\"",
+   "position": 5,
+   "title": "Vale Vickers - Data & AI Technology Leader"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/wren-ellison-sw",
+  "name": "Wren Ellison",
+  "headline": "Austin, Texas Metropolitan Area",
+  "location": "Austin, Texas Metropolitan Area",
+  "company": "Professional Profile",
+  "current_companies": [],
+  "experience": [],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Reese Norwood\" \"Austin\"",
+   "position": 4,
+   "title": "Wren Ellison. - Austin, Texas Metropolitan Area | Professional Profile"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/vale-radley-sx",
+  "name": "Vale Radley",
+  "headline": "Vickers Leland Center for Theological Studies",
+  "location": "Falls Church, Virginia, United States",
+  "company": "Vickers Leland Center for Theological Studies",
+  "current_companies": [
+   "Vickers Leland Center for Theological Studies"
+  ],
+  "experience": [
+   {
+    "company": "Vickers Leland Center for Theological Studies",
+    "company_url": null,
+    "title": "",
+    "location": "Arlington, VA",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Vale Radley\" \"Austin\"",
+   "position": 3,
+   "title": "Vale Radley - Vickers Leland Center for Theological Studies"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/vale-radley-sy",
+  "name": "Vale Radley",
+  "headline": "General and Cosmetic Dentist",
+  "location": "Austin, Texas Metropolitan Area",
+  "company": "Toothbar",
+  "current_companies": [
+   "Toothbar"
+  ],
+  "experience": [
+   {
+    "company": "Toothbar",
+    "company_url": "https://www.linkedin.com/company/toothbar/",
+    "title": "",
+    "location": "Austin, TX",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Vale Radley\" \"Austin\"",
+   "position": 1,
+   "title": "Vale Radley - General and Cosmetic Dentist"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/xen-langley-sz",
+  "name": "Xen Langley",
+  "headline": "Director Of Operations at Toothbar",
+  "location": "Austin, Texas, United States",
+  "company": "Toothbar",
+  "current_companies": [
+   "Toothbar"
+  ],
+  "experience": [
+   {
+    "company": "Toothbar",
+    "company_url": "https://www.linkedin.com/company/toothbar/",
+    "title": "",
+    "location": "Austin, Texas Metropolitan Area",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Toothbar\"",
+   "position": 2,
+   "title": "Xen Langley - Director Of Operations at Toothbar"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/xen-holloway-t0",
+  "name": "Xen Holloway",
+  "headline": "Cosmetic Dentist at Toothbar",
+  "location": "Austin, Texas, United States",
+  "company": "Toothbar",
+  "current_companies": [
+   "Toothbar"
+  ],
+  "experience": [
+   {
+    "company": "Toothbar",
+    "company_url": "https://www.linkedin.com/company/toothbar/",
+    "title": "",
+    "location": "Austin, Texas Metropolitan Area",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Toothbar\"",
+   "position": 1,
+   "title": "Xen Holloway - Cosmetic Dentist at Toothbar"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/wren-abbott-t1",
+  "name": "Wren Abbott",
+  "headline": "General & Cosmetic Dentist at Toothbar",
+  "location": "Austin, Texas, United States",
+  "company": "Toothbar",
+  "current_companies": [
+   "Toothbar"
+  ],
+  "experience": [
+   {
+    "company": "Toothbar",
+    "company_url": "https://www.linkedin.com/company/toothbar/",
+    "title": "",
+    "location": "Austin, Texas, United States",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Wren Abbott\" \"Austin\"",
+   "position": 1,
+   "title": "Wren Abbott - General & Cosmetic Dentist at Toothbar"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/yael-stanton-t2",
+  "name": "Yael Stanton",
+  "headline": "Dr. Blake Langley",
+  "location": "Austin, Texas, United States",
+  "company": "Dr. Blake Langley",
+  "current_companies": [
+   "Dr. Blake Langley"
+  ],
+  "experience": [
+   {
+    "company": "Dr. Blake Langley",
+    "company_url": null,
+    "title": "",
+    "location": "Austin, Texas, United States",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Blake Langley\" \"Austin\"",
+   "position": 1,
+   "title": "Yael Stanton - Dr. Blake Langley"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/zion-brook-t3",
+  "name": "Zion Brook",
+  "headline": "Registered Dental Hygienist",
+  "location": "Greater Phoenix Area",
+  "company": "Little House Dentistry",
+  "current_companies": [
+   "Little House Dentistry"
+  ],
+  "experience": [
+   {
+    "company": "Little House Dentistry",
+    "company_url": null,
+    "title": "",
+    "location": "Austin, Texas Metropolitan Area",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"little house dentistry\"",
+   "position": 1,
+   "title": "Zion Brook - Registered Dental Hygienist"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/avery-irving-t4",
+  "name": "Avery Irving",
+  "headline": "Registered Dental Hygienist “Wanting to ...",
+  "location": "Cypress, Texas, United States",
+  "company": "",
+  "current_companies": [],
+  "experience": [
+   {
+    "company": "Little house dentistry",
+    "company_url": null,
+    "title": "",
+    "location": "Austin, Texas, United States",
+    "start": null,
+    "end": null,
+    "current": false
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"little house dentistry\"",
+   "position": 3,
+   "title": "Avery Irving - Registered Dental Hygienist “Wanting to ..."
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/blake-prescott-t5",
+  "name": "Blake Prescott",
+  "headline": "General Dentist at High Point Dentistry",
+  "location": "Elgin, Illinois, United States",
+  "company": "High Point Dentistry",
+  "current_companies": [
+   "High Point Dentistry"
+  ],
+  "experience": [
+   {
+    "company": "High Point Dentistry",
+    "company_url": "https://www.linkedin.com/company/high-point-dentistry/",
+    "title": "",
+    "location": "Elgin, Illinois, United States",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"High Point Dentistry\"",
+   "position": 8,
+   "title": "Blake Prescott - General Dentist at High Point Dentistry"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/casey-whitlock-t6",
+  "name": "Casey Whitlock",
+  "headline": "Dental Hygienist",
+  "location": "Greater Chicago Area",
+  "company": "High Point Dentistry",
+  "current_companies": [
+   "High Point Dentistry"
+  ],
+  "experience": [
+   {
+    "company": "High Point Dentistry",
+    "company_url": "https://www.linkedin.com/company/high-point-dentistry/",
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"High Point Dentistry\"",
+   "position": 2,
+   "title": "Casey Whitlock - Dental Hygienist | Human Resource ..."
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/casey-stanton-t7",
+  "name": "Casey Stanton",
+  "headline": "Engineer II at City of San José",
+  "location": "San Jose, California, United States",
+  "company": "City of San José",
+  "current_companies": [
+   "City of San José"
+  ],
+  "experience": [
+   {
+    "company": "City of San José",
+    "company_url": "https://www.linkedin.com/company/cityofsanjose/",
+    "title": "",
+    "location": "San Jose, California",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Casey Stanton\" \"Austin\"",
+   "position": 1,
+   "title": "Casey Stanton - Engineer II at City of San José"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/dana-fairway-t8",
+  "name": "Dana Fairway",
+  "headline": "Owner of High Point Dentistry",
+  "location": "Austin, Texas, United States",
+  "company": "High Point Dentistry",
+  "current_companies": [
+   "High Point Dentistry"
+  ],
+  "experience": [
+   {
+    "company": "High Point Dentistry",
+    "company_url": "https://www.linkedin.com/company/high-point-dentistry/",
+    "title": "",
+    "location": "United States",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"High Point Dentistry\"",
+   "position": 1,
+   "title": "Dana Fairway. - Owner of High Point Dentistry"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/casey-stanton-t9",
+  "name": "Casey Stanton",
+  "headline": "Western National Property Management",
+  "location": "Los Angeles Metropolitan Area",
+  "company": "Western National Property Management",
+  "current_companies": [
+   "Western National Property Management"
+  ],
+  "experience": [
+   {
+    "company": "Western National Property Management",
+    "company_url": "https://www.linkedin.com/company/westernnationalpropertymanagement/",
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Casey Stanton\" \"Austin\"",
+   "position": 2,
+   "title": "Casey Stanton - Western National Property Management"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/dana-brook-ta",
+  "name": "Dana Brook",
+  "headline": "Staff Pharmacist at Children'Yarrow Hospital of ...",
+  "location": "Folsom, Pennsylvania, United States",
+  "company": "Children'Yarrow Hospital of Philadelphia",
+  "current_companies": [
+   "Children'Yarrow Hospital of Philadelphia"
+  ],
+  "experience": [
+   {
+    "company": "Children'Yarrow Hospital of Philadelphia",
+    "company_url": "https://www.linkedin.com/company/the-childrens-hospital-of-philadelphia/",
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Dana Brook\" \"Austin\"",
+   "position": 4,
+   "title": "Dana Brook - Staff Pharmacist at Children'Yarrow Hospital of ..."
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/dana-brook-tb",
+  "name": "Dana Brook",
+  "headline": "Software Engineer",
+  "location": "Sugar Land, Texas, United States",
+  "company": "KSM Technology Partners",
+  "current_companies": [
+   "KSM Technology Partners"
+  ],
+  "experience": [
+   {
+    "company": "KSM Technology Partners",
+    "company_url": "https://www.linkedin.com/company/ksm-technology-partners/",
+    "title": "",
+    "location": "Audubon, Pennsylvania, United States",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Dana Brook\" \"Austin\"",
+   "position": 2,
+   "title": "Dana Brook - Software Engineer"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/dana-brook-tc",
+  "name": "Dana Brook",
+  "headline": "Registered Dental Asssistant at Green Apple ...",
+  "location": "Austin, Texas, United States",
+  "company": "Green Apple Pediatric Family Dentistry and Braces",
+  "current_companies": [
+   "Green Apple Pediatric Family Dentistry and Braces"
+  ],
+  "experience": [
+   {
+    "company": "Green Apple Pediatric Family Dentistry and Braces",
+    "company_url": "https://www.linkedin.com/company/green-apple-pediatric-family-dentistry-and-braces/",
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Dana Brook\" \"Austin\"",
+   "position": 1,
+   "title": "Dana Brook - Registered Dental Asssistant at Green Apple ..."
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/elliot-merritt-td",
+  "name": "Elliot Merritt",
+  "headline": "The University of Texas at Austin",
+  "location": "Austin, Texas, United States",
+  "company": "Lady Bird Dental",
+  "current_companies": [
+   "Lady Bird Dental"
+  ],
+  "experience": [
+   {
+    "company": "Lady Bird Dental",
+    "company_url": "https://www.linkedin.com/company/lady-bird-dental/",
+    "title": "",
+    "location": "Austin, TX",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Lady Bird Dental\"",
+   "position": 4,
+   "title": "Elliot Merritt - The University of Texas at Austin"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/quinn-upton-te",
+  "name": "Quinn Upton",
+  "headline": "Senior Product Designer @ Warner Bros.",
+  "location": "Los Angeles, California, United States",
+  "company": "Warner Bros. Discovery",
+  "current_companies": [
+   "Warner Bros. Discovery"
+  ],
+  "experience": [
+   {
+    "company": "Warner Bros. Discovery",
+    "company_url": "https://www.linkedin.com/company/warner-bros-discovery/",
+    "title": "",
+    "location": "Los Angeles, California, United States",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Quinn Upton\" \"Austin\"",
+   "position": 1,
+   "title": "Quinn Upton - Senior Product Designer @ Warner Bros."
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/frankie-thorne-tf",
+  "name": "Frankie Thorne",
+  "headline": "Pre-Med B.Yarrow Public Health at the ...",
+  "location": "Houston, Texas, United States",
+  "company": "University of Houston",
+  "current_companies": [
+   "University of Houston"
+  ],
+  "experience": [
+   {
+    "company": "University of Houston",
+    "company_url": "https://www.linkedin.com/company/university-of-houston/",
+    "title": "",
+    "location": "Houston, Texas, United States",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Parker Norwood\" \"Austin\"",
+   "position": 1,
+   "title": "Frankie Thorne - Pre-Med B.Yarrow Public Health at the ..."
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/quinn-upton-tg",
+  "name": "Quinn Upton",
+  "headline": "Self",
+  "location": "Greater Tampa Bay Area",
+  "company": "Self",
+  "current_companies": [
+   "Self"
+  ],
+  "experience": [
+   {
+    "company": "Self",
+    "company_url": null,
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Quinn Upton\" \"Austin\"",
+   "position": 2,
+   "title": "Quinn Upton - Self"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/gray-calder-th",
+  "name": "Gray Calder",
+  "headline": "owner at abc academy",
+  "location": "Hobart, Indiana, United States",
+  "company": "abc academy",
+  "current_companies": [
+   "abc academy"
+  ],
+  "experience": [
+   {
+    "company": "abc academy",
+    "company_url": null,
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Taylor Radley\" \"Austin\"",
+   "position": 1,
+   "title": "Gray Calder - owner at abc academy"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/harper-jessup-ti",
+  "name": "Harper Jessup",
+  "headline": "dentist / educator at USC school of dentistry",
+  "location": "Los Angeles, California, United States",
+  "company": "USC school of dentistry",
+  "current_companies": [
+   "USC school of dentistry"
+  ],
+  "experience": [
+   {
+    "company": "USC school of dentistry",
+    "company_url": null,
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Umber Abbott\" \"Austin\"",
+   "position": 3,
+   "title": "Harper Jessup - dentist / educator at USC school of dentistry"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/indy-quarry-tj",
+  "name": "Indy Quarry",
+  "headline": "Sr Creative Director",
+  "location": "Greater Madison Area",
+  "company": "Asurion",
+  "current_companies": [
+   "Asurion"
+  ],
+  "experience": [
+   {
+    "company": "Asurion",
+    "company_url": "https://www.linkedin.com/company/asurion/",
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Taylor Radley\" \"Austin\"",
+   "position": 5,
+   "title": "Taylor Indy Quarry - Sr Creative Director | Content, Design ..."
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/jordan-yarrow-tk",
+  "name": "Jordan Yarrow",
+  "headline": "Chief Dentist",
+  "location": "United States",
+  "company": "U.Yarrow. Department of Justice",
+  "current_companies": [
+   "U.Yarrow. Department of Justice"
+  ],
+  "experience": [
+   {
+    "company": "U.Yarrow. Department of Justice",
+    "company_url": "https://www.linkedin.com/company/usdoj/",
+    "title": "",
+    "location": "California, United States",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Healing Tooth\"",
+   "position": 1,
+   "title": "Jordan Yarrow. - Chief Dentist"
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/wren-orchard-tl",
+  "name": "Wren Orchard",
+  "headline": "Student at College of Natural Sciences, The ...",
+  "location": "Austin, Texas, United States",
+  "company": "",
+  "current_companies": [],
+  "experience": [],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Wren Orchard\" \"Austin\"",
+   "position": 1,
+   "title": "Wren Orchard - Student at College of Natural Sciences, The ..."
+  },
+  "fromCompany": null
+ },
+ {
+  "dataType": "profile",
+  "url": "https://www.linkedin.com/in/wren-orchard-tm",
+  "name": "Wren Orchard",
+  "headline": "Radiology Resident at the University of Ottawa",
+  "location": "Ottawa, Ontario, Canada",
+  "company": "University of Ottawa",
+  "current_companies": [
+   "University of Ottawa"
+  ],
+  "experience": [
+   {
+    "company": "University of Ottawa",
+    "company_url": "https://www.linkedin.com/company/uottawa/",
+    "title": "",
+    "location": "",
+    "start": null,
+    "end": null,
+    "current": true
+   }
+  ],
+  "websites": [],
+  "hydrated": true,
+  "search": {
+   "query": "site:linkedin.com/in \"Wren Orchard\" \"Austin\"",
+   "position": 4,
+   "title": "Wren Orchard - Radiology Resident at the University of Ottawa"
+  },
+  "fromCompany": null
+ }
+]

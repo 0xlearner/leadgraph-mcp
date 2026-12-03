@@ -1,0 +1,1026 @@
+[
+ {
+  "place_id": "0x8644b5b434046875:0x644e6eb422388b7a",
+  "place_path": "/g/11p014m22y",
+  "name": "Swish Dental Downtown",
+  "category": "Dentist",
+  "categories": [
+   "Dentist",
+   "Cosmetic dentist",
+   "Dental clinic",
+   "Dental hygienist",
+   "Dental implants provider",
+   "Denture care center",
+   "Emergency dental service",
+   "Oral surgeon",
+   "Orthodontist",
+   "Teeth whitening service"
+  ],
+  "rating": 4.5,
+  "review_count": 999,
+  "address": "201 W 5th St Ste 175, Austin, TX 78701",
+  "coordinates": {
+   "lat": 30.2674035,
+   "lng": -97.7451433
+  },
+  "phone": "(512) 713-1099",
+  "website": "https://www.swishsmiles.com/location/downtown",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=Swish+Dental+Downtown&query_place_id=0x8644b5b434046875:0x644e6eb422388b7a",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "9 AM–6 PM"
+    ],
+    "tuesday": [
+     "8 AM–5:30 PM"
+    ],
+    "wednesday": [
+     "8 AM–5:30 PM"
+    ],
+    "thursday": [
+     "8 AM–5:30 PM"
+    ],
+    "friday": [
+     "8 AM–5:30 PM"
+    ],
+    "saturday": [
+     "Closed"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Open · Closes 5:30 PM"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x865b4b9766b63abb:0x813a0121d6169688",
+  "place_path": "/g/1tg9hzs4",
+  "name": "The Dental Centre",
+  "category": "Dentist",
+  "categories": [
+   "Dentist",
+   "Cosmetic dentist",
+   "Dental implants provider",
+   "Emergency dental service",
+   "Orthodontist",
+   "Teeth whitening service"
+  ],
+  "rating": 4.8,
+  "review_count": 296,
+  "address": "4301 W William Cannon Dr Ste B-240, Austin, TX 78749, United States",
+  "coordinates": {
+   "lat": 30.2215292,
+   "lng": -97.8411246
+  },
+  "phone": "+1 512-892-7800",
+  "website": "https://www.dentalcentreaustin.com/",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=The+Dental+Centre&query_place_id=0x865b4b9766b63abb:0x813a0121d6169688",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "9 am–5 pm"
+    ],
+    "tuesday": [
+     "9 am–6 pm"
+    ],
+    "wednesday": [
+     "9 am–5 pm"
+    ],
+    "thursday": [
+     "9 am–6 pm"
+    ],
+    "friday": [
+     "Closed"
+    ],
+    "saturday": [
+     "Closed"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Open · Closes 6 pm"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x8644b4eb0b01986f:0x6b241d4769ed491e",
+  "place_path": "/g/11cn2mvqwc",
+  "name": "ATX Family Dental",
+  "category": "Dentist",
+  "categories": [
+   "Dentist",
+   "Cosmetic dentist",
+   "Dental clinic",
+   "Emergency dental service",
+   "Pediatric dentist",
+   "Teeth whitening service"
+  ],
+  "rating": 4.9,
+  "review_count": 930,
+  "address": "1700 S 1st St, Austin, TX 78704, United States",
+  "coordinates": {
+   "lat": 30.2482229,
+   "lng": -97.75597049999999
+  },
+  "phone": "+1 512-717-3147",
+  "website": "https://www.atxfamilydental.com/",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=ATX+Family+Dental&query_place_id=0x8644b4eb0b01986f:0x6b241d4769ed491e",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "8 am–5 pm"
+    ],
+    "tuesday": [
+     "8 am–5 pm"
+    ],
+    "wednesday": [
+     "8 am–5 pm"
+    ],
+    "thursday": [
+     "8 am–5 pm"
+    ],
+    "friday": [
+     "8 am–4 pm"
+    ],
+    "saturday": [
+     "Closed"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Closes soon · 5 pm · Opens 8 am Fri"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x8644b5a4835bf275:0xe77fe0040169d06c",
+  "place_path": "/g/11j1k47fhg",
+  "name": "The Tooth Inc",
+  "category": "Dental clinic",
+  "categories": [
+   "Dental clinic",
+   "Cosmetic dentist"
+  ],
+  "rating": 4.9,
+  "review_count": 609,
+  "address": "1700 E Oltorf St #100, Austin, TX 78741, United States",
+  "coordinates": {
+   "lat": 30.233762499999997,
+   "lng": -97.73952949999999
+  },
+  "phone": "+1 512-593-1874",
+  "website": "https://www.toothinctx.com/",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=The+Tooth+Inc&query_place_id=0x8644b5a4835bf275:0xe77fe0040169d06c",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "9 AM–6 PM"
+    ],
+    "tuesday": [
+     "9 AM–6 PM"
+    ],
+    "wednesday": [
+     "9 AM–6 PM"
+    ],
+    "thursday": [
+     "9 AM–6 PM"
+    ],
+    "friday": [
+     "Closed"
+    ],
+    "saturday": [
+     "Closed"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Open · Closes 6 PM"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x8644b57b7a8383a1:0x6e6d2efd7667d4cc",
+  "place_path": "/g/11fnyptxq4",
+  "name": "Lucent Dentistry",
+  "category": "Dentist",
+  "categories": [
+   "Dentist",
+   "Dental clinic",
+   "Dental hygienist",
+   "Emergency dental service",
+   "Pediatric dentist",
+   "Teeth whitening service"
+  ],
+  "rating": 4.9,
+  "review_count": 539,
+  "address": "3909 N Interstate Hwy 35 Ste. A1, Austin, TX 78722",
+  "coordinates": {
+   "lat": 30.2945632,
+   "lng": -97.71803279999999
+  },
+  "phone": "(512) 458-5600",
+  "website": "http://lucentdentistryaustin.com/",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=Lucent+Dentistry&query_place_id=0x8644b57b7a8383a1:0x6e6d2efd7667d4cc",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "2–7 PM"
+    ],
+    "tuesday": [
+     "11 AM–7 PM"
+    ],
+    "wednesday": [
+     "11 AM–7 PM"
+    ],
+    "thursday": [
+     "11 AM–7 PM"
+    ],
+    "friday": [
+     "11 AM–6 PM"
+    ],
+    "saturday": [
+     "8 AM–5 PM"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Open · Closes 7 PM"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x8644b4df8ca136ad:0xb8adae0e500a1372",
+  "place_path": "/g/11gtyt3hnm",
+  "name": "Breeze Dental",
+  "category": "Dentist",
+  "categories": [
+   "Dentist",
+   "Cosmetic dentist",
+   "Dental clinic",
+   "Dental hygienist",
+   "Dental implants provider",
+   "Dental radiology",
+   "Emergency dental service",
+   "Oral surgeon",
+   "Teeth whitening service"
+  ],
+  "rating": 4.8,
+  "review_count": 1000,
+  "address": "1601 S Lamar Blvd, Austin, TX 78704, United States",
+  "coordinates": {
+   "lat": 30.2512668,
+   "lng": -97.76482299999999
+  },
+  "phone": "+1 512-745-8825",
+  "website": "https://www.breezeoralcare.com/locations/south-lamar-austin-office/?utm_campaign=gmb",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=Breeze+Dental&query_place_id=0x8644b4df8ca136ad:0xb8adae0e500a1372",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "7 am–4 pm"
+    ],
+    "tuesday": [
+     "7 am–4 pm"
+    ],
+    "wednesday": [
+     "7 am–4 pm"
+    ],
+    "thursday": [
+     "7 am–4 pm"
+    ],
+    "friday": [
+     "7 am–3 pm"
+    ],
+    "saturday": [
+     "Closed"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Closed · Opens 7 am Fri"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x8644ca638c284765:0x76576315d12cc3cd",
+  "place_path": "/g/1tjdrqpm",
+  "name": "Austin Dental Works",
+  "category": "Dentist",
+  "categories": [
+   "Dentist",
+   "Cosmetic dentist",
+   "Dental clinic",
+   "Dental hygienist",
+   "Dental implants provider",
+   "Denture care center",
+   "Teeth whitening service"
+  ],
+  "rating": 4.9,
+  "review_count": 642,
+  "address": "4601 N Lamar Blvd #503, Austin, TX 78751, United States",
+  "coordinates": {
+   "lat": 30.3150192,
+   "lng": -97.7355807
+  },
+  "phone": "+1 512-877-9822",
+  "website": "https://www.austindentalworks.com/?utm_source=google&utm_medium=organic&utm_campaign=gbp&utm_content=website",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=Austin+Dental+Works&query_place_id=0x8644ca638c284765:0x76576315d12cc3cd",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "8 am–4 pm"
+    ],
+    "tuesday": [
+     "8 am–4 pm"
+    ],
+    "wednesday": [
+     "8 am–4 pm"
+    ],
+    "thursday": [
+     "8 am–4 pm"
+    ],
+    "friday": [
+     "Closed"
+    ],
+    "saturday": [
+     "Closed"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Closed · Opens 8 am Mon"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x865b4bb9b432d997:0xc979b4152c044c04",
+  "place_path": "/g/1w4560g2",
+  "name": "Elite Dentistry Cosmetic & Implant Center of ATX",
+  "category": "Dental implants provider",
+  "categories": [
+   "Dental implants provider",
+   "Cosmetic dentist",
+   "Dentist"
+  ],
+  "rating": 4.7,
+  "review_count": 737,
+  "address": "2530 Walsh Tarlton Ln Ste 210, Austin, TX 78746",
+  "coordinates": {
+   "lat": 30.2591905,
+   "lng": -97.8111862
+  },
+  "phone": "(512) 892-9900",
+  "website": "http://www.elite-dentistry.net/",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=Elite+Dentistry+Cosmetic+%26+Implant+Center+of+ATX&query_place_id=0x865b4bb9b432d997:0xc979b4152c044c04",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "8 AM–5 PM"
+    ],
+    "tuesday": [
+     "8 AM–5 PM"
+    ],
+    "wednesday": [
+     "8 AM–5 PM"
+    ],
+    "thursday": [
+     "8 AM–5 PM"
+    ],
+    "friday": [
+     "8 AM–12 PM"
+    ],
+    "saturday": [
+     "Closed"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Closes soon · 5 PM · Opens 8 AM Fri"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x8644b511d14d4c3b:0x3062648265433120",
+  "place_path": "/g/11hbll8k8x",
+  "name": "Toothbar",
+  "category": "Dentist",
+  "categories": [
+   "Dentist",
+   "Cosmetic dentist",
+   "Dental implants provider",
+   "Emergency dental service"
+  ],
+  "rating": 4.8,
+  "review_count": 740,
+  "address": "211 Walter Seaholm Dr LR 160, Austin, TX 78701, United States",
+  "coordinates": {
+   "lat": 30.2671177,
+   "lng": -97.7527535
+  },
+  "phone": "+1 512-607-4268",
+  "website": "https://www.toothbar.com/",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=Toothbar&query_place_id=0x8644b511d14d4c3b:0x3062648265433120",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "8 a.m.–5 p.m."
+    ],
+    "tuesday": [
+     "8 a.m.–5 p.m."
+    ],
+    "wednesday": [
+     "8 a.m.–5 p.m."
+    ],
+    "thursday": [
+     "8 a.m.–5 p.m."
+    ],
+    "friday": [
+     "8 a.m.–3 p.m."
+    ],
+    "saturday": [
+     "Closed"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Closes soon · 5 p.m. · Opens 8 a.m. Fri"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x8644b4d9dad49b31:0xba2b46e3fb04f2b4",
+  "place_path": "/g/1tp27nzc",
+  "name": "little house dentistry",
+  "category": "Dentist",
+  "categories": [
+   "Dentist"
+  ],
+  "rating": 5,
+  "review_count": 442,
+  "address": "2205 S Lamar Blvd, Austin, TX 78704",
+  "coordinates": {
+   "lat": 30.24729,
+   "lng": -97.7736031
+  },
+  "phone": "(512) 443-6167",
+  "website": "http://www.littlehousedentistry.com/",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=little+house+dentistry&query_place_id=0x8644b4d9dad49b31:0xba2b46e3fb04f2b4",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "8 AM–5 PM"
+    ],
+    "tuesday": [
+     "8 AM–5 PM"
+    ],
+    "wednesday": [
+     "8 AM–5 PM"
+    ],
+    "thursday": [
+     "8 AM–5 PM"
+    ],
+    "friday": [
+     "Closed"
+    ],
+    "saturday": [
+     "Closed"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Closes soon · 5 PM · Opens 8 AM Mon"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x8644b5cdd7c35955:0xc162d97ed68ca840",
+  "place_path": "/g/1tksj5mf",
+  "name": "High Point Dentistry",
+  "category": "Dentist",
+  "categories": [
+   "Dentist",
+   "Dental clinic",
+   "Dental implants provider",
+   "Oral surgeon"
+  ],
+  "rating": 4.9,
+  "review_count": 657,
+  "address": "2719 E 7th St, Austin, TX 78702, United States",
+  "coordinates": {
+   "lat": 30.25971,
+   "lng": -97.7106901
+  },
+  "phone": "+1 512-473-8444",
+  "website": "https://highpointsmilestx.com/",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=High+Point+Dentistry&query_place_id=0x8644b5cdd7c35955:0xc162d97ed68ca840",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "8 AM–5 PM"
+    ],
+    "tuesday": [
+     "8 AM–5 PM"
+    ],
+    "wednesday": [
+     "8 AM–5 PM"
+    ],
+    "thursday": [
+     "8 AM–5 PM"
+    ],
+    "friday": [
+     "8 AM–2 PM"
+    ],
+    "saturday": [
+     "Closed"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Closes soon · 5 PM · Opens 8 AM Fri"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x8644b351a8e24e97:0x4fbbf19295014748",
+  "place_path": "/g/11bwn9by_x",
+  "name": "Daylight Dental South Austin",
+  "category": "Dentist",
+  "categories": [
+   "Dentist",
+   "Cosmetic dentist",
+   "Dental clinic",
+   "Dental implants provider",
+   "Emergency dental service",
+   "Endodontist",
+   "Oral surgeon",
+   "Orthodontist",
+   "Teeth whitening service"
+  ],
+  "rating": 4.8,
+  "review_count": 1114,
+  "address": "6501 S Congress Ave Ste 2-201, Austin, TX 78745",
+  "coordinates": {
+   "lat": 30.1954173,
+   "lng": -97.7772495
+  },
+  "phone": "(512) 548-8584",
+  "website": "https://www.daylightdental.com/",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=Daylight+Dental+South+Austin&query_place_id=0x8644b351a8e24e97:0x4fbbf19295014748",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "10 AM–6 PM"
+    ],
+    "tuesday": [
+     "8 AM–3 PM"
+    ],
+    "wednesday": [
+     "10 AM–6 PM"
+    ],
+    "thursday": [
+     "8 AM–3 PM"
+    ],
+    "friday": [
+     "8 AM–4 PM"
+    ],
+    "saturday": [
+     "7 AM–1 PM"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Closed · Opens 8 AM Fri"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x8644b5e00133a11d:0xae4beb39d04cd4c5",
+  "place_path": "/g/11gjsr04yf",
+  "name": "Lady Bird Dental",
+  "category": "Cosmetic dentist",
+  "categories": [
+   "Cosmetic dentist",
+   "Dental clinic",
+   "Dental implants provider",
+   "Dentist",
+   "Emergency dental service"
+  ],
+  "rating": 4.9,
+  "review_count": 473,
+  "address": "3115 S Lamar Blvd, Austin, TX 78704",
+  "coordinates": {
+   "lat": 30.241539099999997,
+   "lng": -97.784855
+  },
+  "phone": "(512) 812-0036",
+  "website": "https://ladybirddental.com/",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=Lady+Bird+Dental&query_place_id=0x8644b5e00133a11d:0xae4beb39d04cd4c5",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "8 AM–4 PM"
+    ],
+    "tuesday": [
+     "8 AM–4 PM"
+    ],
+    "wednesday": [
+     "9 AM–2 PM"
+    ],
+    "thursday": [
+     "8 AM–4 PM"
+    ],
+    "friday": [
+     "Closed"
+    ],
+    "saturday": [
+     "8 AM–4 PM"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Closed · Opens 8 AM Sat"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x8644ca85bdec977b:0x64b79ab05c176ac2",
+  "place_path": "/g/11rpdzc4s",
+  "name": "38th Street Dental",
+  "category": "Dentist",
+  "categories": [
+   "Dentist",
+   "Cosmetic dentist",
+   "Dental clinic",
+   "Dental hygienist",
+   "Dental implants provider",
+   "Denture care center",
+   "Teeth whitening service"
+  ],
+  "rating": 5,
+  "review_count": 744,
+  "address": "1500 W 38th St Ste 56, Austin, TX 78731, United States",
+  "coordinates": {
+   "lat": 30.3082289,
+   "lng": -97.74876909999999
+  },
+  "phone": "+1 737-260-5523",
+  "website": "https://www.myaustindds.com/",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=38th+Street+Dental&query_place_id=0x8644ca85bdec977b:0x64b79ab05c176ac2",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "7:30 AM–4 PM"
+    ],
+    "tuesday": [
+     "7:30 AM–4 PM"
+    ],
+    "wednesday": [
+     "7:30 AM–4 PM"
+    ],
+    "thursday": [
+     "7:30 AM–4 PM"
+    ],
+    "friday": [
+     "Closed"
+    ],
+    "saturday": [
+     "Closed"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Closed · Opens 7:30 AM Mon"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x8644c9f474d70bed:0x4305637924469c1e",
+  "place_path": "/g/1tfrh4ls",
+  "name": "Healing Tooth - Comprehensive Family Dentistry & Orthodontics",
+  "category": "Dentist",
+  "categories": [
+   "Dentist"
+  ],
+  "rating": 5,
+  "review_count": 305,
+  "address": "6406 N Interstate 35 Frontage Rd Ste 2580, Austin, TX 78752",
+  "coordinates": {
+   "lat": 30.325109299999998,
+   "lng": -97.7075478
+  },
+  "phone": "(512) 451-1182",
+  "website": "https://www.healingtooth.com/",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=Healing+Tooth+-+Comprehensive+Family+Dentistry+%26+Orthodontics&query_place_id=0x8644c9f474d70bed:0x4305637924469c1e",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "8 AM–5 PM"
+    ],
+    "tuesday": [
+     "8 AM–5 PM"
+    ],
+    "wednesday": [
+     "8 AM–5 PM"
+    ],
+    "thursday": [
+     "8 AM–5 PM"
+    ],
+    "friday": [
+     "8 AM–1 PM"
+    ],
+    "saturday": [
+     "Closed"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Closes soon · 5 PM · Opens 8 AM Fri"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x8644b53e4aac74b3:0x934f0a969258f887",
+  "place_path": "/g/11fwccfb4v",
+  "name": "The Local Dentist",
+  "category": "Dentist",
+  "categories": [
+   "Dentist"
+  ],
+  "rating": 4.9,
+  "review_count": 157,
+  "address": "2023 E Cesar Chavez St, Austin, TX 78702",
+  "coordinates": {
+   "lat": 30.2561662,
+   "lng": -97.7225366
+  },
+  "phone": "(512) 883-1300",
+  "website": "http://www.thelocaldentistatx.com/",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=The+Local+Dentist&query_place_id=0x8644b53e4aac74b3:0x934f0a969258f887",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "9 AM–4:30 PM"
+    ],
+    "tuesday": [
+     "9 AM–4:30 PM"
+    ],
+    "wednesday": [
+     "9 AM–4:30 PM"
+    ],
+    "thursday": [
+     "9 AM–4:30 PM"
+    ],
+    "friday": [
+     "9 AM–1 PM"
+    ],
+    "saturday": [
+     "Closed"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Closes soon · 4:30 PM · Opens 9 AM Fri"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x8644b533ca13baa1:0xc2b724e6a058aa8",
+  "place_path": "/g/1tj9tqq2",
+  "name": "Barton Oaks Dental Group",
+  "category": "Cosmetic dentist",
+  "categories": [
+   "Cosmetic dentist",
+   "Dental clinic",
+   "Dental implants periodontist",
+   "Dental implants provider",
+   "Dental laboratory",
+   "Dentist",
+   "Oral surgeon",
+   "Orthodontist",
+   "Teeth whitening service"
+  ],
+  "rating": 4.9,
+  "review_count": 748,
+  "address": "901 S MoPac Expy Building 1, Suite #470, Austin, TX 78746, United States",
+  "coordinates": {
+   "lat": 30.2644806,
+   "lng": -97.7820321
+  },
+  "phone": "+1 512-327-6947",
+  "website": "https://www.bartonoaksdentalgroup.com/",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=Barton+Oaks+Dental+Group&query_place_id=0x8644b533ca13baa1:0xc2b724e6a058aa8",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "7:30 AM–4:15 PM"
+    ],
+    "tuesday": [
+     "7:30 AM–4:15 PM"
+    ],
+    "wednesday": [
+     "7:30 AM–3:30 PM"
+    ],
+    "thursday": [
+     "7:30 AM–4:15 PM"
+    ],
+    "friday": [
+     "7:30 AM–3:30 PM"
+    ],
+    "saturday": [
+     "Closed"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Closed · Opens 7:30 AM Fri"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x8644ca85b6f62e07:0xc0ba0a63a4b81685",
+  "place_path": "/g/1tgdtjl6",
+  "name": "Austin City Dental",
+  "category": "Cosmetic dentist",
+  "categories": [
+   "Cosmetic dentist",
+   "Dental clinic",
+   "Dentist",
+   "Emergency dental service",
+   "Teeth whitening service"
+  ],
+  "rating": 5,
+  "review_count": 690,
+  "address": "1500 W 38th St #37, Austin, TX 78731, United States",
+  "coordinates": {
+   "lat": 30.3082991,
+   "lng": -97.7488276
+  },
+  "phone": "+1 512-451-8256",
+  "website": "http://www.austincitydental.com/",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=Austin+City+Dental&query_place_id=0x8644ca85b6f62e07:0xc0ba0a63a4b81685",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "7:30 am–4 pm"
+    ],
+    "tuesday": [
+     "7:30 am–4 pm"
+    ],
+    "wednesday": [
+     "7:30 am–4 pm"
+    ],
+    "thursday": [
+     "7:30 am–4 pm"
+    ],
+    "friday": [
+     "Closed"
+    ],
+    "saturday": [
+     "Closed"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Closed · Opens 7:30 am Mon"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x8644b5c3efb701bd:0x2ef4cdca1ffea694",
+  "place_path": "/g/11sn7qk2sn",
+  "name": "KoLa Family & Cosmetic Dentistry",
+  "category": "Dentist",
+  "categories": [
+   "Dentist",
+   "Cosmetic dentist",
+   "Emergency dental service"
+  ],
+  "rating": 4.9,
+  "review_count": 424,
+  "address": "2907 Duval St, Austin, TX 78705, United States",
+  "coordinates": {
+   "lat": 30.2916775,
+   "lng": -97.73410609999999
+  },
+  "phone": "+1 512-472-5633",
+  "website": "https://www.koladentistry.com/?utm_source=google&utm_medium=organic&utm_campaign=gbp",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=KoLa+Family+%26+Cosmetic+Dentistry&query_place_id=0x8644b5c3efb701bd:0x2ef4cdca1ffea694",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "8 AM–5:30 PM"
+    ],
+    "tuesday": [
+     "8 AM–5:30 PM"
+    ],
+    "wednesday": [
+     "8 AM–5:30 PM"
+    ],
+    "thursday": [
+     "8 AM–5:30 PM"
+    ],
+    "friday": [
+     "8 AM–5:30 PM"
+    ],
+    "saturday": [
+     "Closed"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Open · Closes 5:30 PM"
+  },
+  "gridCell": null
+ },
+ {
+  "place_id": "0x8644d1dd9ed53065:0x184fbbc635046b8e",
+  "place_path": "/g/1thks2h9",
+  "name": "Avenue Dental of South Austin",
+  "category": "Dentist",
+  "categories": [
+   "Dentist",
+   "Cosmetic dentist",
+   "Dental clinic",
+   "Dental implants provider",
+   "Emergency dental service",
+   "Teeth whitening service"
+  ],
+  "rating": 4.9,
+  "review_count": 184,
+  "address": "2712 Bee Caves Rd Ste 100, Austin, TX 78746, United States",
+  "coordinates": {
+   "lat": 30.2709153,
+   "lng": -97.7863486
+  },
+  "phone": "+1 512-329-9900",
+  "website": "https://www.myavenuedental.com/locations/south-austin/",
+  "maps_url": "https://www.google.com/maps/search/?api=1&query=Avenue+Dental+of+South+Austin&query_place_id=0x8644d1dd9ed53065:0x184fbbc635046b8e",
+  "opening_hours": {
+   "schedule": {
+    "monday": [
+     "8 AM–5 PM"
+    ],
+    "tuesday": [
+     "8 AM–5 PM"
+    ],
+    "wednesday": [
+     "8 AM–5 PM"
+    ],
+    "thursday": [
+     "8 AM–5 PM"
+    ],
+    "friday": [
+     "8 AM–5 PM"
+    ],
+    "saturday": [
+     "Closed"
+    ],
+    "sunday": [
+     "Closed"
+    ]
+   },
+   "complete": true,
+   "status": "Closes soon · 5 PM · Opens 8 AM Fri"
+  },
+  "gridCell": null
+ }
+]
