@@ -22,6 +22,8 @@ Data comes from three actors on Apify, run on **your** Apify account (you pay pe
 | **Reputation management** | "From my placegraph territory job: businesses trailing their competitors, with their owners" | `reputation` |
 | **CRM / RevOps** | "Add social accounts and decision-makers to these 80 accounts" (your rows) | any |
 
+**[Worked examples](examples/README.md)**: one per use case, run from a plain prompt in Claude Code, with the tools it picked, its answer and the Apify cost ($0.04 to $0.66 each).
+
 ### Example: 15 Austin dentists (December 2026)
 
 One prompt, three steps, about 9 minutes, **$0.53**:
@@ -39,6 +41,15 @@ About 2.5 minutes, **$0.30**: business inbox on 8 of 10, decision-maker for 7 (5
 ## Install
 
 You need an [Apify API token](https://console.apify.com/settings/integrations). A free Apify account includes monthly credit.
+
+**Hosted (no install).** The server runs on Cloudflare Workers at `https://leadgraph-mcp.rhat398.workers.dev/mcp` (Streamable HTTP). Send your Apify token as a bearer header; it's used for that request only and never stored or logged:
+
+```bash
+claude mcp add --transport http leadgraph https://leadgraph-mcp.rhat398.workers.dev/mcp \
+  --header "Authorization: Bearer apify_api_..."
+```
+
+Clients that can't set headers (claude.ai custom connectors, which use OAuth) aren't supported yet. Or run it locally:
 
 **Claude Code**
 
@@ -132,6 +143,7 @@ Each step shows its estimate first, refuses to start above `max_cost_usd` (defau
 - **LinkedIn searches can come back empty** when Google limits them for a while; the result says which businesses weren't reached. Run `find_decision_makers` again later.
 - **Facebook pages that can't be seen logged out** (removed, renamed, age-restricted, or a personal profile) are reported as `unavailable` with `facebook_link_broken`.
 - **YouTube upload dates are approximate** (YouTube shows "3 weeks ago").
+- **Hosted server limits.** The hosted endpoint runs on Cloudflare's free plan, which gives each call a small CPU and request budget: `lead_sheet` returns up to 100 rows per call (page with `offset`), and a call that would need more requests than the budget says so. Measured: a 100-business sheet in 15-42 ms of CPU. The local server (`npx`) has no such limits.
 - You're responsible for using the data lawfully, including how you contact people (GDPR, CAN-SPAM, PECR).
 
 ## Development
