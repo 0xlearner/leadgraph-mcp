@@ -11,7 +11,7 @@
  * - one search per person the business's own team page names, with the city.
  */
 
-import { nameTokens } from "placegraph-mcp/dist/util.js";
+import { nameTokens } from "./placegraph/util.js";
 
 import { coreName, namesBusiness, personNamed, professionOf, registrable, type Lead } from "./leads.js";
 

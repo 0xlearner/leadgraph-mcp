@@ -76,7 +76,9 @@ claude mcp add leadgraph -e APIFY_TOKEN=apify_api_... -- npx -y github:0xlearner
 }
 ```
 
-Works well next to placegraph-mcp: its job ids are accepted by `import_businesses`.
+Works well next to placegraph-mcp: its job ids are accepted by `import_businesses`. (The few placegraph functions leadgraph uses are vendored in `src/placegraph/`, so it installs from npm alone.)
+
+**Docker**: `docker build -t leadgraph-mcp . && docker run -i --rm -e APIFY_TOKEN=apify_api_... leadgraph-mcp` (stdio).
 
 ## Tools
 

@@ -4,8 +4,8 @@
  * keys on `Lead.id` (the Maps place id, or the CRM row's id).
  */
 
-import type { Place } from "placegraph-mcp/dist/util.js";
-import { categoriesOf, isRental, nameTokens, normDomain } from "placegraph-mcp/dist/util.js";
+import type { Place } from "./placegraph/util.js";
+import { categoriesOf, isRental, nameTokens, normDomain } from "./placegraph/util.js";
 
 import type { ImportedRow } from "./jobs.js";
 

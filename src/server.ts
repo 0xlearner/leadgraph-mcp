@@ -7,10 +7,10 @@
  */
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { Apify, TERMINAL, type FetchLike, type RunInfo } from "placegraph-mcp/dist/apify.js";
-import { allRuns as pgRuns, decodeJob as decodePlacegraph } from "placegraph-mcp/dist/jobs.js";
-import { scoreLead } from "placegraph-mcp/dist/leads.js";
-import { categoriesOf, PLACE_FIELDS, type Place } from "placegraph-mcp/dist/util.js";
+import { Apify, TERMINAL, type FetchLike, type RunInfo } from "./placegraph/apify.js";
+import { allRuns as pgRuns, decodeJob as decodePlacegraph } from "./placegraph/jobs.js";
+import { scoreLead } from "./placegraph/leads.js";
+import { categoriesOf, PLACE_FIELDS, type Place } from "./placegraph/util.js";
 import { z } from "zod";
 
 import {
@@ -46,7 +46,7 @@ import {
 } from "./people.js";
 import { buildSheet, FOCUSES, leadScore, type Focus, type SheetRow } from "./score.js";
 
-export const VERSION = "0.1.1";
+export const VERSION = "0.1.2";
 
 /** Per-call state: on the Worker one server object serves many calls in turn. */
 export interface CallContext {

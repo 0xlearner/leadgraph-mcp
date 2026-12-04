@@ -4,7 +4,7 @@
  * public input fields are used (their input schemas are public on the Store).
  */
 
-import { Apify, type FetchLike } from "placegraph-mcp/dist/apify.js";
+import { Apify, type FetchLike } from "./placegraph/apify.js";
 
 export const ACTORS = {
   maps: "nextgensda~google-maps-full-suite",

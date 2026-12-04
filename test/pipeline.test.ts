@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { encodeJob as encodePlacegraph } from "placegraph-mcp/dist/jobs.js";
+import { encodeJob as encodePlacegraph } from "../src/placegraph/jobs.js";
 
 import { connect, fixture } from "./helpers.js";
 
