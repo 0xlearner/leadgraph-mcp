@@ -41,7 +41,11 @@ About 2.5 minutes, **$0.30**: business inbox on 8 of 10, decision-maker for 7 (5
 
 ## Directories
 
-Listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=leadgraph) (`io.github.0xlearner/leadgraph-mcp`).
+Listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=leadgraph) (`io.github.0xlearner/leadgraph-mcp`) and on Glama:
+
+<a href="https://glama.ai/mcp/servers/0xlearner/leadgraph-mcp"><img width="380" height="200" src="https://glama.ai/mcp/servers/0xlearner/leadgraph-mcp/badge" alt="leadgraph MCP server on Glama" /></a>
+
+On [Glama](https://glama.ai/mcp/servers/0xlearner/leadgraph-mcp) you can browse the tools, check the server's quality score, and try it online in the [MCP Inspector](https://glama.ai/mcp/inspector) before installing.
 
 ## Install
 
