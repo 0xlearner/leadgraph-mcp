@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.0xlearner/leadgraph-mcp",
+  "title": "leadgraph",
+  "description": "Local lead generation: businesses, their websites and social activity, and decision-makers.",
+  "repository": {
+    "url": "https://github.com/0xlearner/leadgraph-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/0xlearner/leadgraph-mcp",
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://leadgraph-mcp.rhat398.workers.dev/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer <your Apify API token>; runs are billed to your Apify account",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+name: weekly-check
+# Five known businesses through all three steps, once a week (scripts/weekly-check.mjs).
+# Needs the repository secret APIFY_TOKEN; skipped without it. Costs about $0.10-0.15 a run.
+on:
+  schedule:
+    - cron: "41 6 * * 1"
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: |
+          if [ -z "$APIFY_TOKEN" ]; then echo "APIFY_TOKEN secret not set; skipping"; exit 0; fi
+          node scripts/weekly-check.mjs

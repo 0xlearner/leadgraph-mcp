@@ -38,6 +38,10 @@ One prompt, three steps, about 9 minutes, **$0.53**:
 
 About 2.5 minutes, **$0.30**: business inbox on 8 of 10, decision-maker for 7 (5 verified), one roofer's Instagram silent for 4 years and Facebook for 2.5, one whose site links an Instagram account that no longer exists (`instagram_link_broken`).
 
+## Directories
+
+Listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=leadgraph) (`io.github.0xlearner/leadgraph-mcp`).
+
 ## Install
 
 You need an [Apify API token](https://console.apify.com/settings/integrations). A free Apify account includes monthly credit.
@@ -153,6 +157,7 @@ npm install
 npm test            # offline: fixtures from a real job, people pseudonymized
 npm run build
 APIFY_TOKEN=... node scripts/live-smoke.mjs dentist "Austin, TX" 15   # live, ~$0.50
+APIFY_TOKEN=... node scripts/weekly-check.mjs   # five known businesses, all steps, ~$0.15 (also weekly in CI)
 ```
 
 ## License
