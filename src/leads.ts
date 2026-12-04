@@ -197,18 +197,56 @@ export function nameKey(name: string, city?: string | null): Set<string> {
 }
 
 // a lead's key is asked for every LinkedIn row that may be about it: computed once
-const keyCache = new WeakMap<object, Set<string>>();
-
-function cachedKey(lead: Pick2<Lead, "name" | "city">): Set<string> {
-  let key = keyCache.get(lead);
-  if (!key) keyCache.set(lead, (key = nameKey(lead.name, lead.city)));
-  return key;
+interface NameMatch {
+  key: Set<string>; // words that must all appear
+  phrase: string[] | null; // a generic name ("Houston Family Practice"): the whole name as a phrase
 }
 
-/** Does `text` name the business: every distinctive word of its name appears? */
+/** Name words in order (nameTokens' normalization, duplicates kept). */
+function orderedTokens(text: string): string[] {
+  return text
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .split(" ")
+    .filter(Boolean);
+}
+
+// what may stand right before a generic name ("Physician at Houston Family Practice")
+const BEFORE_OK = new Set(["at", "of", "for", "with", "the", "in", "from", "by", "and", "to"]);
+
+// a lead's key is asked for every LinkedIn row that may be about it: computed once
+const keyCache = new WeakMap<object, NameMatch>();
+
+function cachedKey(lead: Pick2<Lead, "name" | "city">): NameMatch {
+  let m = keyCache.get(lead);
+  if (!m) {
+    const cityWords = nameTokens(lead.city ?? "");
+    const words = [...nameTokens(coreName(lead.name))].filter((w) => !GENERIC.has(w) && w.length > 1);
+    const distinctive = words.some((w) => !cityWords.has(w));
+    m = { key: nameKey(lead.name, lead.city), phrase: distinctive ? null : orderedTokens(coreName(lead.name)) };
+    keyCache.set(lead, m);
+  }
+  return m;
+}
+
+/**
+ * Does `text` name the business: every distinctive word of its name appears.
+ * A name made only of the city and trade words ("Houston Family Practice")
+ * has nothing distinctive, so the text must be that name and no more: in a
+ * live run "West Houston Family Practice", another clinic, matched it.
+ */
 export function namesBusiness(lead: Pick2<Lead, "name" | "city">, text: string | null | undefined): boolean {
-  const key = cachedKey(lead);
+  const { key, phrase } = cachedKey(lead);
   if (!key.size || !text) return false;
+  if (phrase) {
+    const t = orderedTokens(text);
+    for (let i = 0; i + phrase.length <= t.length; i++) {
+      if (phrase.every((w, k) => t[i + k] === w) && (i === 0 || BEFORE_OK.has(t[i - 1]))) return true;
+    }
+    return false;
+  }
   const words = nameTokens(text);
   for (const w of key) if (!words.has(w)) return false;
   return true;

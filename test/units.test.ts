@@ -34,6 +34,13 @@ describe("leads", () => {
     expect(namesBusiness(lead, "Dental Assistant at Austin Dental Works")).toBe(true);
     expect(namesBusiness(lead, "Austin Family Dental")).toBe(false);
     expect(namesBusiness({ name: "Breeze Dental", city: "Austin" }, "Bay Breeze Dental")).toBe(true); // the location check sorts these out
+    // nothing distinctive beyond the city and the trade: the same name, no more
+    const generic = { name: "Houston Family Practice", city: "Houston" };
+    expect(namesBusiness(generic, "Houston Family Practice")).toBe(true);
+    expect(namesBusiness(generic, "Houston Family Practice, PA")).toBe(true);
+    expect(namesBusiness(generic, "West Houston Family Practice")).toBe(false);
+    expect(namesBusiness(generic, "Physician at West Houston Family Practice")).toBe(false);
+    expect(namesBusiness(generic, "Physician at Houston Family Practice")).toBe(true);
   });
 
   it("the fixture's leads, picks and professions", () => {

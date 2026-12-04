@@ -19,10 +19,11 @@ Data comes from three actors on Apify, run on **your** Apify account (you pay pe
 | **A social media agency** | "Dentists in Austin whose Instagram or Facebook went quiet, with someone to contact" | `social_agency` |
 | **A web / SEO agency** | "Roofers in Dallas with a dead website or no public email" | `web_agency` |
 | **A B2B sales team** | "Dental practices near Houston and who runs them, with a business email" | `b2b_sales` |
+| **Medical billing / coding** | "Independent family practices in Houston (no hospital groups) and who runs them" | `b2b_sales` |
 | **Reputation management** | "From my placegraph territory job: businesses trailing their competitors, with their owners" | `reputation` |
 | **CRM / RevOps** | "Add social accounts and decision-makers to these 80 accounts" (your rows) | any |
 
-**[Worked examples](examples/README.md)**: one per use case, run from a plain prompt in Claude Code, with the tools it picked, its answer and the Apify cost ($0.04 to $0.66 each).
+**[Worked examples](examples/README.md)**: one per use case, run from a plain prompt in Claude Code, with the tools it picked, its answer and the Apify cost ($0.04 to $0.66 each, six use cases).
 
 ### Example: 15 Austin dentists (December 2026)
 

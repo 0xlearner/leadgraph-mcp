@@ -1,6 +1,6 @@
 {
   "name": "leadgraph-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP server for local lead generation: find businesses on Google Maps, check their websites and social accounts (are they still active?), and find the people who run them on LinkedIn. Scored, explained, exportable to CSV or Neo4j.",
   "type": "module",
   "license": "Apache-2.0",
