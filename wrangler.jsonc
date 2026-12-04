@@ -1,0 +1,10 @@
+{
+  // leadgraph-mcp on Cloudflare Workers (free plan): MCP at /mcp, stateless.
+  "name": "leadgraph-mcp",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": { "DEFAULT_WAIT_S": "45" }
+}

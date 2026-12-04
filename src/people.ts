@@ -227,9 +227,8 @@ function credentialsIn(name: string | undefined): string | null {
 
 function cityMatch(lead: Lead, location: string | null | undefined): boolean | null {
   if (!lead.city || !location) return null;
-  const city = tokens(lead.city);
-  const loc = new Set(tokens(location));
-  return city.every((w) => loc.has(w));
+  const loc = nameTokens(location);
+  return tokens(lead.city).every((w) => loc.has(w));
 }
 
 function profileText(r: LinkedInRow): string {
@@ -288,13 +287,14 @@ export function resolvePeople(leads: Lead[], plan: LinkedInPlan, rows: LinkedInR
     const q = r.search?.query ? queryPlan.get(r.search.query) : undefined;
     const fromSlug = companySlug(r.fromCompany);
     const candidates = new Set<string>([...(q?.leadIds ?? []), ...(fromSlug ? companyPlan.get(fromSlug)?.leadIds ?? [] : [])]);
+    let text: string | null = null; // built once per row, if a lead needs it
     for (const id of candidates) {
       const lead = byId.get(id);
       if (!lead) continue;
       const evidence: string[] = [];
       const inCity = cityMatch(lead, r.location);
       const prof = professionOf(lead);
-      const text = profileText(r);
+      text ??= profileText(r);
       const professionOk = prof ? prof.pattern.test(text) : null;
       const employer = employerNamesBusiness(lead, r);
       const domain = listsDomain(lead, r);

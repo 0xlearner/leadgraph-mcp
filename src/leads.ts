@@ -196,12 +196,22 @@ export function nameKey(name: string, city?: string | null): Set<string> {
   return new Set(distinctive.length ? distinctive : words);
 }
 
+// a lead's key is asked for every LinkedIn row that may be about it: computed once
+const keyCache = new WeakMap<object, Set<string>>();
+
+function cachedKey(lead: Pick2<Lead, "name" | "city">): Set<string> {
+  let key = keyCache.get(lead);
+  if (!key) keyCache.set(lead, (key = nameKey(lead.name, lead.city)));
+  return key;
+}
+
 /** Does `text` name the business: every distinctive word of its name appears? */
 export function namesBusiness(lead: Pick2<Lead, "name" | "city">, text: string | null | undefined): boolean {
-  const key = nameKey(lead.name, lead.city);
+  const key = cachedKey(lead);
   if (!key.size || !text) return false;
   const words = nameTokens(text);
-  return [...key].every((w) => words.has(w));
+  for (const w of key) if (!words.has(w)) return false;
+  return true;
 }
 
 type Pick2<T, K extends keyof T> = { [P in K]: T[P] };
@@ -247,7 +257,12 @@ const PROFESSIONS: { match: RegExp; prof: Profession }[] = [
   },
 ];
 
+const profCache = new WeakMap<object, Profession | null>();
+
 export function professionOf(lead: Pick2<Lead, "category" | "categories">): Profession | null {
+  if (profCache.has(lead)) return profCache.get(lead)!;
   const cats = [lead.category ?? "", ...lead.categories].join(" ").toLowerCase();
-  return PROFESSIONS.find((p) => p.match.test(cats))?.prof ?? null;
+  const prof = PROFESSIONS.find((p) => p.match.test(cats))?.prof ?? null;
+  profCache.set(lead, prof);
+  return prof;
 }
