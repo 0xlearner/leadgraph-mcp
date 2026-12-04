@@ -36,7 +36,7 @@ describe("worker", () => {
     const call = { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "find_businesses", arguments: { query: "dentist", location: "Austin, TX", wait_s: 0 } } };
     const ok = await (await handle(rpc(call, "test-token"), {}, apify.fetch)).json();
     expect(ok.result.isError).toBeFalsy();
-    expect(JSON.parse(ok.result.content[0].text).job_id).toMatch(/^lg1_/);
+    expect(JSON.parse(ok.result.content[0].text).job_id).toMatch(/^lg2_/);
     // another caller's token reaches Apify as theirs (the fake API refuses it)
     const other = await (await handle(rpc(call, "someone-else"), {}, apify.fetch)).json();
     expect(other.result.isError).toBe(true);

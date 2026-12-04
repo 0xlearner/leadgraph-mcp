@@ -48,6 +48,13 @@ import { buildSheet, FOCUSES, leadScore, type Focus, type SheetRow } from "./sco
 
 export const VERSION = "0.1.0";
 
+/** Per-call state: on the Worker one server object serves many calls in turn. */
+export interface CallContext {
+  token?: string;
+  fetch?: FetchLike;
+  used: number; // outgoing requests in this call
+}
+
 export interface ServerOptions {
   /** The Apify token for this session (stdio: APIFY_TOKEN; HTTP: the bearer token). */
   token: () => string | undefined;
@@ -56,6 +63,8 @@ export interface ServerOptions {
   defaultWaitSecs?: number;
   /** Per-call limits for a constrained host (the free Cloudflare Worker); none for stdio. */
   limits?: Limits;
+  /** Per-call state (token, request count) when one server serves many calls. */
+  context?: () => CallContext;
 }
 
 export interface Limits {
@@ -103,7 +112,7 @@ const READ_TOOL = { readOnlyHint: true, destructiveHint: false, idempotentHint: 
 
 const waitArg = z.number().int().min(0).max(120).optional().describe("Seconds to wait for the runs before returning a job id (default 45).");
 const maxCostArg = z.number().positive().max(100).optional().describe("Refuse to start if the estimated cost is above this (USD). Default 5.");
-const jobArg = z.string().describe("A job id from an earlier step (lg1_...).");
+const jobArg = z.string().describe("A job id from an earlier step (lg2_...).");
 const pickArg = z.enum(["first", "lowest_rated", "most_reviewed", "fewest_reviews"]).optional().describe("Which businesses to take: first (search order), lowest_rated (with min_reviews), most_reviewed, fewest_reviews.");
 const focusArg = z.enum(FOCUSES as [Focus, ...Focus[]]).optional().describe("What lead_score ranks for: social_agency (quiet or missing social accounts), web_agency (dead or weak websites), b2b_sales (a reachable decision-maker), reputation (rating below competitors). Default b2b_sales.");
 
@@ -112,33 +121,43 @@ const PRESENCE_FIELDS = ["businessId", "name", "website", "emails", "personalEma
 export function createServer(opts: ServerOptions): McpServer {
   const server = new McpServer({ name: "leadgraph-mcp", version: VERSION }, { instructions: INSTRUCTIONS });
   const limits = opts.limits ?? {};
-  let used = 0; // outgoing requests in this server's lifetime (per call on the hosted server)
-  const left = () => (limits.subrequests ?? Infinity) - used;
-  const baseFetch: FetchLike = opts.fetch ?? ((url, init) => fetch(url, init));
+  const own: CallContext = { used: 0 }; // stdio and tests: one context for the server's life
+  const ctx = (): CallContext => opts.context?.() ?? own;
+  const left = () => (limits.subrequests ?? Infinity) - ctx().used;
+  const baseFetch: FetchLike = (url, init) => (ctx().fetch ?? opts.fetch ?? fetch)(url, init);
   const counted: FetchLike = async (url, init) => {
-    used++;
+    ctx().used++;
     const res = await baseFetch(url, init);
     // Apify's API answers an occasional 502/503/504 (seen while polling a run):
     // one retry, if this call's request budget allows it
     if ([502, 503, 504].includes(res.status) && left() > 2) {
-      used++;
+      ctx().used++;
       await new Promise((r) => setTimeout(r, 1500));
       return baseFetch(url, init);
     }
     return res;
   };
-  const token = () => opts.token() ?? "";
+  const token = () => (opts.context ? ctx().token : opts.token()) ?? "";
   const apify = (actor: ActorKey = "maps") => new Apify(token(), counted, ACTORS[actor]);
   const priceOf = (actor: ActorKey) => prices(token(), actor, counted);
   const defaultWait = opts.defaultWaitSecs ?? 45;
 
   // The actors' owner isn't billed per event; Apify then applies a run's
   // maxTotalChargeUsd to platform usage instead, so owner runs go uncapped.
-  let owner: Promise<boolean> | undefined;
-  const ownsActors = () =>
-    (owner ??= Promise.all([apify().me(), apify().owner()])
-      .then(([me, own]) => !!me && me === own)
-      .catch(() => false));
+  const owners = new Map<string, Promise<boolean>>(); // per token: a pooled server serves many callers
+  const ownsActors = () => {
+    const key = token();
+    if (!owners.has(key)) {
+      owners.set(
+        key,
+        Promise.all([apify().me(), apify().owner()])
+          .then(([me, own]) => !!me && me === own)
+          .catch(() => false),
+      );
+      if (owners.size > 100) owners.delete(owners.keys().next().value!);
+    }
+    return owners.get(key)!;
+  };
 
   async function estimate(specs: RunSpec[]): Promise<number> {
     let usd = 0;
@@ -189,7 +208,7 @@ export function createServer(opts: ServerOptions): McpServer {
   async function status(job: Job, waitSecs: number, extra: Json = {}) {
     const states = await runStates(job.runs, waitSecs);
     const runs = states.map((s, i) => ({ step: job.runs[i].role, status: s.status, seconds: s.runtimeSecs ?? null, message: s.statusMessage ?? null }));
-    const jobId = encodeJob(job);
+    const jobId = await encodeJob(job);
     const spent = await charged(job, states);
     if (states.some((s) => !TERMINAL.has(s.status))) {
       return text({ job_id: jobId, step: job.kind, status: "RUNNING", runs, charged_so_far_usd: spent, poll_after_s: 30, ...extra });
@@ -362,7 +381,7 @@ export function createServer(opts: ServerOptions): McpServer {
   }
 
   async function sheetFor(jobId: string, focus: Focus): Promise<{ job: Job; rows: SheetRow[] }> {
-    const job = decodeJob(jobId);
+    const job = await decodeJob(jobId);
     await requireFinished(job);
     const d = await collect(job);
     const rows = buildSheet(d.selected, d.presence, d.resolved, focus);
@@ -468,7 +487,7 @@ export function createServer(opts: ServerOptions): McpServer {
           job.rows = rows as ImportedRow[];
         }
         const d = await collect(job);
-        return text({ job_id: encodeJob(job), step: "businesses", status: "SUCCEEDED", result: await summarize(job, d) });
+        return text({ job_id: await encodeJob(job), step: "businesses", status: "SUCCEEDED", result: await summarize(job, d) });
       }),
   );
 
@@ -493,7 +512,7 @@ export function createServer(opts: ServerOptions): McpServer {
     },
     ({ job_id, n, pick, min_reviews, categories, platforms, personal_emails, facebook_cadence, max_cost_usd, wait_s }) =>
       guard(async () => {
-        const base = decodeJob(job_id);
+        const base = await decodeJob(job_id);
         if (!find(base, "businesses") || find(base, "presence")) return fail("check_presence takes a businesses job (from find_businesses or import_businesses).");
         await requireFinished(base);
         const params: Json = { n: n ?? 25, pick: pick ?? "first", min_reviews: min_reviews ?? 10, categories };
@@ -528,7 +547,7 @@ export function createServer(opts: ServerOptions): McpServer {
     },
     ({ job_id, method, people_per_company, results_per_search, seeds_per_business, max_cost_usd, wait_s }) =>
       guard(async () => {
-        const base = decodeJob(job_id);
+        const base = await decodeJob(job_id);
         if (base.kind !== "presence") return fail("find_decision_makers takes the job id check_presence returned.");
         await requireFinished(base);
         const d = await collect(base);
@@ -549,7 +568,7 @@ export function createServer(opts: ServerOptions): McpServer {
       inputSchema: { job_id: jobArg, wait_s: waitArg },
       annotations: { title: "Job status", ...READ_TOOL },
     },
-    ({ job_id, wait_s }) => guard(async () => status(decodeJob(job_id), wait_s ?? Math.min(defaultWait, 20))),
+    ({ job_id, wait_s }) => guard(async () => status(await decodeJob(job_id), wait_s ?? Math.min(defaultWait, 20))),
   );
 
   server.registerTool(

@@ -156,13 +156,16 @@ describe("scores and exports", () => {
 });
 
 describe("jobs", () => {
-  it("round-trips and finds steps in the chain", () => {
+  it("round-trips (compressed) and finds steps in the chain", async () => {
     const b: Job = { v: 1, kind: "businesses", runs: [{ id: "r1", ds: "d1", actor: "maps", role: "search" }], params: {}, createdAt: "t" };
     const p: Job = { v: 1, kind: "presence", runs: [], params: { n: 5 }, createdAt: "t", base: b };
-    const id = encodeJob(p);
-    expect(id.startsWith("lg1_")).toBe(true);
-    expect(find(decodeJob(id), "businesses")?.runs[0].id).toBe("r1");
-    expect(() => decodeJob("pg1_x")).toThrow(/lg1_/);
-    expect(() => decodeJob("lg1_!!!")).toThrow(/Malformed/);
+    const id = await encodeJob(p);
+    expect(id.startsWith("lg2_")).toBe(true);
+    expect(find(await decodeJob(id), "businesses")?.runs[0].id).toBe("r1");
+    // plain lg1_ ids (earlier builds) still decode
+    const plain = "lg1_" + btoa(JSON.stringify(p)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    expect((await decodeJob(plain)).params.n).toBe(5);
+    await expect(decodeJob("pg1_x")).rejects.toThrow(/lg2_/);
+    await expect(decodeJob("lg2_!!!")).rejects.toThrow(/Malformed/);
   });
 });

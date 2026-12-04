@@ -8,7 +8,11 @@
  */
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 
-import { createServer, VERSION, type Limits, type ServerOptions } from "./server.js";
+import { AsyncLocalStorage } from "node:async_hooks";
+
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+
+import { createServer, VERSION, type CallContext, type Limits, type ServerOptions } from "./server.js";
 
 /**
  * Cloudflare's free plan: 10 ms CPU and 50 subrequests per request. A call
@@ -67,16 +71,38 @@ export async function handle(request: Request, env: Env = {}, fetchImpl?: Server
     return withCors(Response.json({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed (stateless server: POST only)" }, id: null }, { status: 405, headers: { allow: "POST" } }));
   }
 
-  const token = bearer(request);
-  const server = createServer({ token: () => token, fetch: fetchImpl, defaultWaitSecs: Number(env.DEFAULT_WAIT_S ?? 45), limits: HOSTED_LIMITS });
-  const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
-  await server.connect(transport);
-  try {
-    return withCors(await transport.handleRequest(request));
-  } finally {
-    // the JSON response is complete here (enableJsonResponse), so nothing is cut short
-    await server.close();
-  }
+  const context: CallContext = { token: bearer(request), fetch: fetchImpl, used: 0 };
+  return calls.run(context, async () => {
+    const server = idle.pop() ?? newServer(env);
+    const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+    await server.connect(transport);
+    try {
+      return withCors(await transport.handleRequest(request));
+    } finally {
+      // the JSON response is complete here (enableJsonResponse), so nothing is cut short
+      await server.close();
+      if (idle.length < POOL) idle.push(server);
+    }
+  });
+}
+
+/**
+ * Servers are built once per isolate and reused: building one (nine tools and
+ * their schemas) was most of a call's CPU (tools/list: 9 ms of the 10 ms free
+ * budget). A call borrows an idle server, so concurrent calls never share one;
+ * its token and request count live in the call's context, never in the server.
+ */
+const calls = new AsyncLocalStorage<CallContext>();
+const idle: McpServer[] = [];
+const POOL = 4;
+
+function newServer(env: Env): McpServer {
+  return createServer({
+    token: () => calls.getStore()?.token,
+    context: () => calls.getStore() ?? { used: 0 },
+    defaultWaitSecs: Number(env.DEFAULT_WAIT_S ?? 45),
+    limits: HOSTED_LIMITS,
+  });
 }
 
 export default {

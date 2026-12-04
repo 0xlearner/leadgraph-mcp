@@ -39,31 +39,40 @@ export interface Job {
   rows?: ImportedRow[];
 }
 
-const PREFIX = "lg1_";
+// lg2_: deflate-raw + base64url (100 imported rows: 21 KB as lg1_, 6.8 KB as
+// lg2_; a three-step chain 915 -> 495 chars). lg1_ (plain JSON) still decodes.
+const PLAIN = "lg1_";
+const PACKED = "lg2_";
 
-function toBase64Url(s: string): string {
-  const bytes = new TextEncoder().encode(s);
+function toBase64Url(bytes: Uint8Array): string {
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function fromBase64Url(s: string): string {
+function fromBase64Url(s: string): Uint8Array<ArrayBuffer> {
   const b64 = s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4);
-  const bin = atob(b64);
-  return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+  return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 }
 
-export function encodeJob(job: Job): string {
-  return PREFIX + toBase64Url(JSON.stringify(job));
+async function pipe(bytes: Uint8Array<ArrayBuffer>, stream: CompressionStream | DecompressionStream): Promise<Uint8Array<ArrayBuffer>> {
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+}
+
+export async function encodeJob(job: Job): Promise<string> {
+  const json = new TextEncoder().encode(JSON.stringify(job));
+  return PACKED + toBase64Url(await pipe(json, new CompressionStream("deflate-raw")));
 }
 
 export class BadJobId extends Error {}
 
-export function decodeJob(id: string): Job {
-  if (!id?.startsWith(PREFIX)) throw new BadJobId("Not a leadgraph job id (they start with lg1_).");
+export async function decodeJob(id: string): Promise<Job> {
+  const packed = id?.startsWith(PACKED);
+  if (!packed && !id?.startsWith(PLAIN)) throw new BadJobId("Not a leadgraph job id (they start with lg2_ or lg1_).");
   try {
-    const job = JSON.parse(fromBase64Url(id.slice(PREFIX.length))) as Job;
+    let bytes = fromBase64Url(id.slice(4));
+    if (packed) bytes = await pipe(bytes, new DecompressionStream("deflate-raw"));
+    const job = JSON.parse(new TextDecoder().decode(bytes)) as Job;
     if (job.v !== 1 || !Array.isArray(job.runs)) throw new Error("shape");
     return job;
   } catch {

@@ -146,7 +146,7 @@ describe("imports", () => {
     expect(r.body.result.with_website).toBe(1);
     const p = await t.call("check_presence", { job_id: r.body.job_id });
     expect(t.apify.started[0].input.businesses).toEqual([{ id: "crm-1", name: "Acme Dental", website: "https://acme-dental.test/", city: "Austin" }]);
-    expect(p.body.job_id).toMatch(/^lg1_/);
+    expect(p.body.job_id).toMatch(/^lg2_/);
   });
 
   it("a placegraph job, with its competitor context", async () => {
