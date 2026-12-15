@@ -1,0 +1,468 @@
+{
+  "name": "leadgraph: weekly account signals to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "00000001-0000-4000-8000-000000000000",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "00000002-0000-4000-8000-000000000000",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Edit this. The same list every week: accounts that stay keep their history.\nreturn [{ json: {\n  leadgraph_url: \"https://leadgraph-mcp.rhat398.workers.dev/mcp\",\n  slack_webhook_url: \"https://hooks.slack.com/services/REPLACE/ME\",\n  monitor: \"my-accounts\", // lower-case letters, digits, dashes\n  accounts: [\n    { domain: \"notion.com\", name: \"Notion\" },\n    { domain: \"linear.app\", name: \"Linear\" },\n  ],\n  signals: [\"hiring\", \"company\", \"leadership\", \"tech\", \"website\"], // \"employer\" (Glassdoor) costs extra\n  roles_of_interest: [], // e.g. [\"VP Sales\", \"Head of RevOps\"]; empty: any VP, chief, head or director\n  technologies: [], // e.g. [\"Intercom\", \"Marketo\"]\n  min_strength: \"med\", // low, med or high: what reaches Slack\n  max_cost_usd: 5, // a check above this estimate isn't started\n} }];"
+      },
+      "id": "00000003-0000-4000-8000-000000000000",
+      "name": "Settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.leadgraph_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"watch_accounts\", arguments: { monitor: $json.monitor, accounts: $json.accounts, signals: $json.signals, roles_of_interest: $json.roles_of_interest, technologies: $json.technologies, max_cost_usd: $json.max_cost_usd, wait_s: 0 } } }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "00000004-0000-4000-8000-000000000000",
+      "name": "leadgraph: watch_accounts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// the tool's answer is JSON text inside the MCP response\nconst r = $input.first().json;\nif (r.error) throw new Error(r.error.message ?? JSON.stringify(r.error));\nconst text = r.result.content[0].text;\nlet out;\ntry { out = JSON.parse(text); } catch { throw new Error(text); }\nif (r.result.isError) throw new Error(out.error ?? text);\nreturn [{ json: out }];"
+      },
+      "id": "00000005-0000-4000-8000-000000000000",
+      "name": "Read start",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "id": "00000006-0000-4000-8000-000000000000",
+      "name": "Wait (check)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        100
+      ],
+      "webhookId": "00000006-1111-4000-8000-000000000000"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.leadgraph_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"job_status\", arguments: { job_id: $json.job_id, wait_s: 30 } } }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "00000007-0000-4000-8000-000000000000",
+      "name": "leadgraph: job_status (check)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// the tool's answer is JSON text inside the MCP response\nconst r = $input.first().json;\nif (r.error) throw new Error(r.error.message ?? JSON.stringify(r.error));\nconst text = r.result.content[0].text;\nlet out;\ntry { out = JSON.parse(text); } catch { throw new Error(text); }\nif (r.result.isError) throw new Error(out.error ?? text);\nif (out.status === \"RUNNING\" && $runIndex > 60) throw new Error(`still running after an hour: ${out.job_id}`);\nreturn [{ json: out }];"
+      },
+      "id": "00000008-0000-4000-8000-000000000000",
+      "name": "Read status (check)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.status === \"RUNNING\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000009-0000-4000-8000-000000000000",
+      "name": "Still running? (check)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.leadgraph_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"account_signals\", arguments: { monitor: $('Settings').first().json.monitor, checks: 1, min_strength: $('Settings').first().json.min_strength, limit: 100 } } }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "00000010-0000-4000-8000-000000000000",
+      "name": "leadgraph: account_signals",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// the tool's answer is JSON text inside the MCP response\nconst r = $input.first().json;\nif (r.error) throw new Error(r.error.message ?? JSON.stringify(r.error));\nconst text = r.result.content[0].text;\nlet out;\ntry { out = JSON.parse(text); } catch { throw new Error(text); }\nif (r.result.isError) throw new Error(out.error ?? text);\nreturn [{ json: out }];"
+      },
+      "id": "00000011-0000-4000-8000-000000000000",
+      "name": "Read signals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// nothing new (always so on the first check, the baseline): no rows, and the workflow stops here\nreturn $input.first().json.signals.map((s) => ({ json: {\n  detected_at: s.detected_at, domain: s.domain, company: s.company, type: s.type,\n  strength: s.strength, summary: s.summary, evidence_url: s.evidence_url,\n} }));"
+      },
+      "id": "00000012-0000-4000-8000-000000000000",
+      "name": "One row per signal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const { signals, total } = $input.first().json;\nif (!signals.length) return [];\nconst safe = (s) => String(s ?? \"\").replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\");\nconst byCompany = {};\nfor (const s of signals.slice(0, 30)) (byCompany[s.company] ??= []).push(s);\nconst lines = Object.entries(byCompany).map(([company, list]) => `*${safe(company)}*\\n` + list\n  .map((s) => `• ${s.strength === \"high\" ? \":red_circle: \" : \"\"}${safe(s.summary)}${s.evidence_url ? ` (<${safe(s.evidence_url)}|source>)` : \"\"}`).join(\"\\n\"));\nconst more = total > 30 ? `\\n\\n…and ${total - 30} more` : \"\";\nreturn [{ json: { text: `${total} account signal${total === 1 ? \"\" : \"s\"} this week\\n\\n${lines.join(\"\\n\\n\")}${more}` } }];"
+      },
+      "id": "00000013-0000-4000-8000-000000000000",
+      "name": "Slack message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.slack_webhook_url }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}",
+        "options": {}
+      },
+      "id": "00000014-0000-4000-8000-000000000000",
+      "name": "Send to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Weekly account signals\nChecks your accounts every Monday and posts what changed. **The first run is a baseline: it reports nothing.**\n\n1. Create one **Header Auth** credential: name `Authorization`, value `Bearer apify_api_...` (your Apify token), and pick it in every node called *leadgraph: ...*. Runs are billed to your Apify account.\n2. Open **Settings**: your accounts and your Slack incoming webhook URL.\n3. Run it once by hand, then activate it.",
+        "width": 700,
+        "height": 290,
+        "color": 7
+      },
+      "id": "00000015-0000-4000-8000-000000000000",
+      "name": "Note 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -330
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Add a sheet or CRM here\nConnect Google Sheets (*Append row*), Airtable or your CRM after **One row per signal**: one item per signal, the columns are ready.",
+        "width": 420,
+        "height": 200,
+        "color": 4
+      },
+      "id": "00000016-0000-4000-8000-000000000000",
+      "name": "Note 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        -130
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "leadgraph: watch_accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "leadgraph: watch_accounts": {
+      "main": [
+        [
+          {
+            "node": "Read start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read start": {
+      "main": [
+        [
+          {
+            "node": "Wait (check)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait (check)": {
+      "main": [
+        [
+          {
+            "node": "leadgraph: job_status (check)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "leadgraph: job_status (check)": {
+      "main": [
+        [
+          {
+            "node": "Read status (check)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read status (check)": {
+      "main": [
+        [
+          {
+            "node": "Still running? (check)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still running? (check)": {
+      "main": [
+        [
+          {
+            "node": "Wait (check)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "leadgraph: account_signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "leadgraph: account_signals": {
+      "main": [
+        [
+          {
+            "node": "Read signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read signals": {
+      "main": [
+        [
+          {
+            "node": "One row per signal",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Slack message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack message": {
+      "main": [
+        [
+          {
+            "node": "Send to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,874 @@
+{
+  "name": "leadgraph: monthly CRM freshness check",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "triggerAtDayOfMonth": 1,
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "id": "00000001-0000-4000-8000-000000000000",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "00000002-0000-4000-8000-000000000000",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Edit this.\nreturn [{ json: {\n  leadgraph_url: \"https://leadgraph-mcp.rhat398.workers.dev/mcp\",\n  slack_webhook_url: \"https://hooks.slack.com/services/REPLACE/ME\",\n  max_cost_usd: 5, // each paid step above this estimate isn't started\n} }];"
+      },
+      "id": "00000003-0000-4000-8000-000000000000",
+      "name": "Settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Replace this node with your CRM (HubSpot, Salesforce, Google Sheets...), then map its\n// fields in the next node. These two people are made up, so the check won't find them.\nreturn [\n  { json: { id: \"1\", full_name: \"Jordan Example\", company_name: \"Example Co\", company_domain: \"example.com\", title: \"VP Sales\", linkedin_url: \"\" } },\n  { json: { id: \"2\", full_name: \"Robin Sample\", company_name: \"Example Co\", company_domain: \"example.com\", title: \"Head of Marketing\", linkedin_url: \"\" } },\n];"
+      },
+      "id": "00000004-0000-4000-8000-000000000000",
+      "name": "Contacts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// All contacts in one list. Left: what leadgraph reads. Right: your CRM's field names.\nconst rows = $input.all().map(({ json: c }) => ({\n  id: c.id,\n  full_name: c.full_name,\n  company_name: c.company_name,\n  company_domain: c.company_domain,\n  email: c.email,\n  title: c.title, // needed to look for a replacement\n  linkedin_url: c.linkedin_url, // best input: certain identity, and no search to pay for\n}));\nfor (const r of rows) for (const k of Object.keys(r)) {\n  if (r[k] === null || r[k] === undefined || r[k] === \"\") delete r[k];\n  else r[k] = String(r[k]);\n}\nreturn [{ json: { rows } }];"
+      },
+      "id": "00000005-0000-4000-8000-000000000000",
+      "name": "Map fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.leadgraph_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"import_contacts\", arguments: { rows: $json.rows } } }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "00000006-0000-4000-8000-000000000000",
+      "name": "leadgraph: import_contacts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// the tool's answer is JSON text inside the MCP response\nconst r = $input.first().json;\nif (r.error) throw new Error(r.error.message ?? JSON.stringify(r.error));\nconst text = r.result.content[0].text;\nlet out;\ntry { out = JSON.parse(text); } catch { throw new Error(text); }\nif (r.result.isError) throw new Error(out.error ?? text);\nreturn [{ json: out }];"
+      },
+      "id": "00000007-0000-4000-8000-000000000000",
+      "name": "Read import",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.leadgraph_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"check_freshness\", arguments: { job_id: $json.job_id, max_cost_usd: $('Settings').first().json.max_cost_usd, wait_s: 0 } } }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "00000008-0000-4000-8000-000000000000",
+      "name": "leadgraph: check_freshness",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// the tool's answer is JSON text inside the MCP response\nconst r = $input.first().json;\nif (r.error) throw new Error(r.error.message ?? JSON.stringify(r.error));\nconst text = r.result.content[0].text;\nlet out;\ntry { out = JSON.parse(text); } catch { throw new Error(text); }\nif (r.result.isError) throw new Error(out.error ?? text);\nreturn [{ json: out }];"
+      },
+      "id": "00000009-0000-4000-8000-000000000000",
+      "name": "Read start",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "id": "00000010-0000-4000-8000-000000000000",
+      "name": "Wait (check)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        100
+      ],
+      "webhookId": "00000010-1111-4000-8000-000000000000"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.leadgraph_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"job_status\", arguments: { job_id: $json.job_id, wait_s: 30 } } }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "00000011-0000-4000-8000-000000000000",
+      "name": "leadgraph: job_status (check)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// the tool's answer is JSON text inside the MCP response\nconst r = $input.first().json;\nif (r.error) throw new Error(r.error.message ?? JSON.stringify(r.error));\nconst text = r.result.content[0].text;\nlet out;\ntry { out = JSON.parse(text); } catch { throw new Error(text); }\nif (r.result.isError) throw new Error(out.error ?? text);\nif (out.status === \"RUNNING\" && $runIndex > 60) throw new Error(`still running after an hour: ${out.job_id}`);\nreturn [{ json: out }];"
+      },
+      "id": "00000012-0000-4000-8000-000000000000",
+      "name": "Read status (check)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.status === \"RUNNING\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000013-0000-4000-8000-000000000000",
+      "name": "Still running? (check)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2420,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.result.next_steps.some((s) => s.call.startsWith(\"find_replacements\")) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000014-0000-4000-8000-000000000000",
+      "name": "Someone left?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.leadgraph_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"find_replacements\", arguments: { job_id: $json.job_id, max_cost_usd: $('Settings').first().json.max_cost_usd, wait_s: 0 } } }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "00000015-0000-4000-8000-000000000000",
+      "name": "leadgraph: find_replacements",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// the tool's answer is JSON text inside the MCP response\nconst r = $input.first().json;\nif (r.error) throw new Error(r.error.message ?? JSON.stringify(r.error));\nconst text = r.result.content[0].text;\nlet out;\ntry { out = JSON.parse(text); } catch { throw new Error(text); }\nif (r.result.isError) throw new Error(out.error ?? text);\nreturn [{ json: out }];"
+      },
+      "id": "00000016-0000-4000-8000-000000000000",
+      "name": "Read replacement start",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "id": "00000017-0000-4000-8000-000000000000",
+      "name": "Wait (replacements)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3300,
+        100
+      ],
+      "webhookId": "00000017-1111-4000-8000-000000000000"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.leadgraph_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"job_status\", arguments: { job_id: $json.job_id, wait_s: 30 } } }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "00000018-0000-4000-8000-000000000000",
+      "name": "leadgraph: job_status (replacements)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3520,
+        100
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// the tool's answer is JSON text inside the MCP response\nconst r = $input.first().json;\nif (r.error) throw new Error(r.error.message ?? JSON.stringify(r.error));\nconst text = r.result.content[0].text;\nlet out;\ntry { out = JSON.parse(text); } catch { throw new Error(text); }\nif (r.result.isError) throw new Error(out.error ?? text);\nif (out.status === \"RUNNING\" && $runIndex > 60) throw new Error(`still running after an hour: ${out.job_id}`);\nreturn [{ json: out }];"
+      },
+      "id": "00000019-0000-4000-8000-000000000000",
+      "name": "Read status (replacements)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3740,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.status === \"RUNNING\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000020-0000-4000-8000-000000000000",
+      "name": "Still running? (replacements)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3960,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.leadgraph_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"freshness_sheet\", arguments: { job_id: $json.job_id, limit: 100 } } }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "00000021-0000-4000-8000-000000000000",
+      "name": "leadgraph: freshness_sheet",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4180,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// the tool's answer is JSON text inside the MCP response\nconst r = $input.first().json;\nif (r.error) throw new Error(r.error.message ?? JSON.stringify(r.error));\nconst text = r.result.content[0].text;\nlet out;\ntry { out = JSON.parse(text); } catch { throw new Error(text); }\nif (r.result.isError) throw new Error(out.error ?? text);\nreturn [{ json: out }];"
+      },
+      "id": "00000022-0000-4000-8000-000000000000",
+      "name": "Read sheet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// changes come first in the sheet; nobody left: no rows, and the workflow stops here\nconst text = (v) => (/^[=+\\-@\\t\\r]/.test(String(v ?? \"\")) ? `'${v}` : v ?? \"\"); // no formulas in a spreadsheet\nreturn $input.first().json.rows\n  .filter((r) => r.status === \"moved\" || r.status === \"left_unknown\")\n  .map((r) => {\n    const now = r.replacements?.[0];\n    return { json: {\n      crm_ids: r.input_row_ids.join(\" \"), name: text(r.name), crm_company: text(r.crm_company), crm_title: text(r.crm_title),\n      status: r.status, confidence: r.confidence, recommended_action: r.recommended_action,\n      current_company: text(r.current_company), current_title: text(r.current_title), profile_url: r.profile_url ?? \"\",\n      replacement_name: text(now?.name), replacement_title: text(now?.title), replacement_linkedin_url: now?.linkedin_url ?? \"\", replacement_confidence: now?.confidence ?? \"\",\n    } };\n  });"
+      },
+      "id": "00000023-0000-4000-8000-000000000000",
+      "name": "People who left",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4620,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "fileName": "contacts-who-left.csv"
+        }
+      },
+      "id": "00000024-0000-4000-8000-000000000000",
+      "name": "CSV file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        4840,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const safe = (s) => String(s ?? \"\").replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\");\nconst rows = $input.all().map((i) => i.json);\nconst line = (r) => `• *${safe(r.name)}* (${safe(r.crm_title || \"no title\")}, ${safe(r.crm_company)}) ${r.current_company ? `is now at ${safe(r.current_company)}` : \"no longer works there\"}, ${r.confidence}`\n  + (r.replacement_name ? `\\n    role now held by ${r.replacement_linkedin_url ? `<${safe(r.replacement_linkedin_url)}|${safe(r.replacement_name)}>` : safe(r.replacement_name)}, ${safe(r.replacement_title)} (${r.replacement_confidence})` : \"\");\nconst more = rows.length > 25 ? `\\n…and ${rows.length - 25} more` : \"\";\nreturn [{ json: { text: `${rows.length} CRM contact${rows.length === 1 ? \"\" : \"s\"} left their company. \"possible\" means: check by hand first.\\n\\n${rows.slice(0, 25).map(line).join(\"\\n\")}${more}` } }];"
+      },
+      "id": "00000025-0000-4000-8000-000000000000",
+      "name": "Slack message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4840,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.slack_webhook_url }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}",
+        "options": {}
+      },
+      "id": "00000026-0000-4000-8000-000000000000",
+      "name": "Send to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5060,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Monthly CRM freshness check\nOn the 1st: who left their company, where they work now, and who holds their role. It changes nothing in your CRM.\n\n1. Create one **Header Auth** credential: name `Authorization`, value `Bearer apify_api_...` (your Apify token), and pick it in every node called *leadgraph: ...*. Runs are billed to your Apify account.\n2. **Settings**: your Slack incoming webhook URL.\n3. Replace **Contacts** with your CRM's node, and match its field names in **Map fields**.\n4. Run it once by hand, then activate it.",
+        "width": 840,
+        "height": 290,
+        "color": 7
+      },
+      "id": "00000027-0000-4000-8000-000000000000",
+      "name": "Note 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -330
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Send the file, or update your CRM\nConnect Gmail, Google Drive or your CRM after **CSV file** (the file) or **People who left** (one item per person, `crm_ids` are your record ids).",
+        "width": 460,
+        "height": 220,
+        "color": 4
+      },
+      "id": "00000028-0000-4000-8000-000000000000",
+      "name": "Note 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4800,
+        -60
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contacts": {
+      "main": [
+        [
+          {
+            "node": "Map fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map fields": {
+      "main": [
+        [
+          {
+            "node": "leadgraph: import_contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "leadgraph: import_contacts": {
+      "main": [
+        [
+          {
+            "node": "Read import",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read import": {
+      "main": [
+        [
+          {
+            "node": "leadgraph: check_freshness",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "leadgraph: check_freshness": {
+      "main": [
+        [
+          {
+            "node": "Read start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read start": {
+      "main": [
+        [
+          {
+            "node": "Wait (check)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait (check)": {
+      "main": [
+        [
+          {
+            "node": "leadgraph: job_status (check)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "leadgraph: job_status (check)": {
+      "main": [
+        [
+          {
+            "node": "Read status (check)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read status (check)": {
+      "main": [
+        [
+          {
+            "node": "Still running? (check)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still running? (check)": {
+      "main": [
+        [
+          {
+            "node": "Wait (check)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Someone left?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Someone left?": {
+      "main": [
+        [
+          {
+            "node": "leadgraph: find_replacements",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "leadgraph: freshness_sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "leadgraph: find_replacements": {
+      "main": [
+        [
+          {
+            "node": "Read replacement start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read replacement start": {
+      "main": [
+        [
+          {
+            "node": "Wait (replacements)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait (replacements)": {
+      "main": [
+        [
+          {
+            "node": "leadgraph: job_status (replacements)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "leadgraph: job_status (replacements)": {
+      "main": [
+        [
+          {
+            "node": "Read status (replacements)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read status (replacements)": {
+      "main": [
+        [
+          {
+            "node": "Still running? (replacements)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still running? (replacements)": {
+      "main": [
+        [
+          {
+            "node": "Wait (replacements)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "leadgraph: freshness_sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "leadgraph: freshness_sheet": {
+      "main": [
+        [
+          {
+            "node": "Read sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read sheet": {
+      "main": [
+        [
+          {
+            "node": "People who left",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "People who left": {
+      "main": [
+        [
+          {
+            "node": "CSV file",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Slack message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack message": {
+      "main": [
+        [
+          {
+            "node": "Send to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
