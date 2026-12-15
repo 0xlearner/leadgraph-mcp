@@ -39,7 +39,7 @@ export interface PresenceAccount {
 export interface PresenceRow {
   businessId: string;
   name?: string | null;
-  website?: { url: string; status: string; domain?: string | null; cms?: string | null } | null;
+  website?: { url: string; status: string; domain?: string | null; cms?: string | null; teamPage?: string | null } | null;
   emails?: { address: string; kind: string; source: string; onDomain: string }[];
   personalEmailsWithheld?: number;
   phones?: string[];
@@ -50,6 +50,13 @@ export interface PresenceRow {
   flags?: string[];
   /** With includeTechStack; null when the site couldn't be read. */
   techStack?: { version: number; complete: boolean; technologies: { name: string; category: string; source: string; evidence: string }[] } | null;
+  /** With includeSiteWatch; null when the homepage couldn't be read twice. */
+  siteWatch?: {
+    version: number;
+    truncated: boolean;
+    links: { page: string; text: string; varies: boolean }[];
+    pricing: { url: string; status: string; prices: string[]; plans: { name: string; price: string }[] } | null;
+  } | null;
 }
 
 export interface LinkedInRow {

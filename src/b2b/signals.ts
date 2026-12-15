@@ -13,8 +13,9 @@
 import { orderedTokens, registrable } from "../leads.js";
 import { companySlug, sameName, titleRole, type LinkedInRow, type PresenceRow } from "../people.js";
 import { checkContacts, cleanName, matchCompany, profileId, type Contact } from "./contacts.js";
+import { compareSite, type SiteState } from "./website.js";
 
-export const SOURCES = ["hiring", "company", "leadership", "tech", "employer"] as const;
+export const SOURCES = ["hiring", "company", "leadership", "tech", "website", "employer"] as const;
 export type Source = (typeof SOURCES)[number];
 export type Strength = "low" | "med" | "high";
 
@@ -99,6 +100,7 @@ export interface Snapshot {
   company?: { slug: string; url: string; size: string | null; employees: number | null; followers: number | null };
   leaders?: Leader[];
   tech?: { version: number; complete: boolean; items: TechItem[] };
+  site?: SiteState;
   employer?: { id: number; url: string | null; rating: number | null; ceo: string | null; ceo_approval: number | null; outlook: number | null; reviews: number | null; size: string | null; revenue: string | null; industry: string | null; last_review: string | null };
   signals: Signal[];
 }
@@ -207,6 +209,7 @@ export function takeSnapshot(a: Account, rows: Rows, prev: Snapshot | null, opts
   company(a, rows.linkedin, prev, snap, emit);
   leadership(a, rows, prev, opts, snap, emit);
   tech(a, rows.sites, prev, opts, snap, emit);
+  website(a, rows.sites, prev, opts, snap, emit);
   employer(a, rows.glassdoor, prev, snap, emit);
   return snap;
 }
@@ -359,6 +362,13 @@ function tech(a: Account, rows: PresenceRow[] | null, prev: Snapshot | null, opt
     const instead = items.filter((x) => x.category === t.category && x.since && x.since >= t.missing_since! && BOUGHT.has(x.category)).map((x) => x.name);
     emit("tech_removed", strength(t), `no longer loads ${t.name} (${t.category})${instead.length ? `; added ${instead.join(", ")}` : ""}`, url, { technology: t.name, category: t.category, last_evidence: t.evidence, missing_since: t.missing_since, added_instead: instead });
   }
+}
+
+function website(a: Account, rows: PresenceRow[] | null, prev: Snapshot | null, opts: Options, snap: Snapshot, emit: Emit): void {
+  const r = compareSite(a.domain, rows?.find((x) => x.businessId === a.domain), prev?.site, snap.at, (role) => isLeadership(role, opts.roles));
+  if (r.state) snap.site = r.state;
+  if (r.read) snap.read.website = snap.at;
+  for (const c of r.changes) emit(c.type, c.strength, c.summary, c.url, c.detail);
 }
 
 const LAYOFF = /\blay-?offs?\b|\blaid off\b|\breduction in force\b|\bRIFs?\b|\bmass (firing|termination)s?\b/i;
