@@ -14,7 +14,7 @@ import { orderedTokens, registrable } from "../leads.js";
 import { companySlug, sameName, titleRole, type LinkedInRow, type PresenceRow } from "../people.js";
 import { checkContacts, cleanName, matchCompany, profileId, type Contact } from "./contacts.js";
 
-export const SOURCES = ["hiring", "company", "leadership", "employer"] as const;
+export const SOURCES = ["hiring", "company", "leadership", "tech", "employer"] as const;
 export type Source = (typeof SOURCES)[number];
 export type Strength = "low" | "med" | "high";
 
@@ -78,6 +78,15 @@ export interface Leader {
   start?: string | null;
 }
 
+export interface TechItem {
+  name: string;
+  category: string;
+  source: string; // page, header or tag_manager
+  evidence: string;
+  since?: string; // when a later check first saw it; absent: there at the baseline
+  missing_since?: string; // not seen at the last check: gone only if the next one agrees
+}
+
 export interface Snapshot {
   domain: string;
   name: string;
@@ -89,6 +98,7 @@ export interface Snapshot {
   seen_jobs?: string[]; // ids of earlier postings, so a repost isn't news
   company?: { slug: string; url: string; size: string | null; employees: number | null; followers: number | null };
   leaders?: Leader[];
+  tech?: { version: number; complete: boolean; items: TechItem[] };
   employer?: { id: number; url: string | null; rating: number | null; ceo: string | null; ceo_approval: number | null; outlook: number | null; reviews: number | null; size: string | null; revenue: string | null; industry: string | null; last_review: string | null };
   signals: Signal[];
 }
@@ -175,6 +185,7 @@ export interface Rows {
 export interface Options {
   roles: string[];
   keywords: string[];
+  technologies?: string[]; // the ones the user sells against or alongside
 }
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -195,6 +206,7 @@ export function takeSnapshot(a: Account, rows: Rows, prev: Snapshot | null, opts
   hiring(a, rows.indeed, prev, opts, snap, emit);
   company(a, rows.linkedin, prev, snap, emit);
   leadership(a, rows, prev, opts, snap, emit);
+  tech(a, rows.sites, prev, opts, snap, emit);
   employer(a, rows.glassdoor, prev, snap, emit);
   return snap;
 }
@@ -295,6 +307,58 @@ function leadership(a: Account, rows: Rows, prev: Snapshot | null, opts: Options
     }
   }
   snap.leaders = [...known.values()].slice(0, 25);
+}
+
+// what a company buys from a vendor with a sales team; the rest (hosting, pixels, consent) is low
+const BOUGHT = new Set(["marketing automation", "sales and scheduling", "chat and support", "testing and personalization", "ecommerce", "payments", "recruiting", "cms"]);
+
+/**
+ * Technologies added or removed. A site's tags come and go between two loads,
+ * so one is only "removed" when two checks in a row miss it, and nothing is
+ * concluded from a partial read, or when the detector itself has changed.
+ */
+function tech(a: Account, rows: PresenceRow[] | null, prev: Snapshot | null, opts: Options, snap: Snapshot, emit: Emit): void {
+  const now = rows?.find((r) => r.businessId === a.domain)?.techStack;
+  const was = prev?.tech;
+  if (!now) {
+    if (was) snap.tech = was;
+    return;
+  }
+  snap.read.tech = snap.at;
+  const seen = new Map(now.technologies.map((t) => [t.name, t]));
+  if (!was || was.version !== now.version) {
+    snap.tech = { version: now.version, complete: now.complete, items: [...seen.values()] };
+    return;
+  }
+  const before = new Map(was.items.map((t) => [t.name, t]));
+  const url = `https://${a.domain}`;
+  const watched = (name: string) => (opts.technologies ?? []).some((t) => t.toLowerCase() === name.toLowerCase());
+  const strength = (t: { name: string; category: string }): Strength => (watched(t.name) ? "high" : BOUGHT.has(t.category) ? "med" : "low");
+
+  const items: TechItem[] = [];
+  const added: TechItem[] = [];
+  for (const t of seen.values()) {
+    const old = before.get(t.name);
+    const isNew = !old && was.complete; // after a partial read it may have been there all along
+    const item: TechItem = { ...t, ...(old?.since ? { since: old.since } : isNew ? { since: snap.at } : {}) };
+    items.push(item);
+    if (isNew) added.push(item);
+  }
+  const gone: TechItem[] = [];
+  for (const t of was.items) {
+    if (seen.has(t.name)) continue;
+    if (!now.complete) items.push(t);
+    else if (t.missing_since) gone.push(t);
+    else items.push({ ...t, missing_since: snap.at });
+  }
+  snap.tech = { version: now.version, complete: now.complete, items };
+
+  for (const t of added) emit("tech_added", strength(t), `added ${t.name} (${t.category})`, url, { technology: t.name, category: t.category, seen_in: t.source, evidence: t.evidence });
+  for (const t of gone) {
+    // what came in its place, as far as the same checks show
+    const instead = items.filter((x) => x.category === t.category && x.since && x.since >= t.missing_since! && BOUGHT.has(x.category)).map((x) => x.name);
+    emit("tech_removed", strength(t), `no longer loads ${t.name} (${t.category})${instead.length ? `; added ${instead.join(", ")}` : ""}`, url, { technology: t.name, category: t.category, last_evidence: t.evidence, missing_since: t.missing_since, added_instead: instead });
+  }
 }
 
 const LAYOFF = /\blay-?offs?\b|\blaid off\b|\breduction in force\b|\bRIFs?\b|\bmass (firing|termination)s?\b/i;

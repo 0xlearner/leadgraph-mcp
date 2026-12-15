@@ -26,6 +26,7 @@ interface Config {
   signals: Source[];
   roles: string[];
   keywords: string[];
+  technologies?: string[];
   country: string;
   runs: string[]; // record stamps, oldest first
   pending: { job: string; stamp: string } | null;
@@ -71,7 +72,9 @@ export function monitorSpecs(c: Pick<Config, "accounts" | "signals" | "roles" | 
       resultsPerQuery: 5,
     };
     specs.push({ actor: "linkedin", input: linkedinInput(li), memoryMb: linkedinMemory(li), role: "linkedin", events: linkedinEvents(li) });
-    const input = { ...presenceInput(c.accounts.map((a) => ({ id: a.domain, website: `https://${a.domain}` })), { platforms: [], personalEmails: false, facebookCadence: false }), readContactPage: false };
+  }
+  if (want.has("company") || want.has("leadership") || want.has("tech")) {
+    const input = { ...presenceInput(c.accounts.map((a) => ({ id: a.domain, website: `https://${a.domain}` })), { platforms: [], personalEmails: false, facebookCadence: false }), readContactPage: false, includeTechStack: want.has("tech") };
     specs.push({ actor: "presence", input, memoryMb: 512, role: "websites", events: presenceEvents(n, 0) });
   }
   if (want.has("employer")) {
@@ -126,7 +129,7 @@ export function registerMonitor(server: McpServer, kit: Kit): { summarize: (job:
     const [indeed, linkedin, sites, glassdoor, prev] = await Promise.all([
       rowsOf<IndeedRow>("hiring", config.keywords.length ? [...INDEED_FIELDS, "description"] : INDEED_FIELDS),
       rowsOf<LinkedInRow>("linkedin", [...LINKEDIN_FIELDS, "employees", "followers", "scrapedAt"]),
-      rowsOf<PresenceRow>("websites", ["businessId", "website", "people", "linkedin"]),
+      rowsOf<PresenceRow>("websites", ["businessId", "website", "people", "linkedin", "techStack"]),
       rowsOf<GlassdoorRow>("employer"),
       lastRecord(st, config),
     ]);
@@ -138,7 +141,7 @@ export function registerMonitor(server: McpServer, kit: Kit): { summarize: (job:
       const page = linkedin?.find((r) => r.dataType === "company" && registrable(r.website) === a.domain);
       return page?.name && a.name.toLowerCase() === a.domain.split(".")[0] ? { ...a, name: page.name } : a;
     });
-    const record: Record_ = { stamp, at, failed, accounts: accounts.map((a) => takeSnapshot(a, rows, before.get(a.domain) ?? null, { roles: config.roles, keywords: config.keywords }, at)) };
+    const record: Record_ = { stamp, at, failed, accounts: accounts.map((a) => takeSnapshot(a, rows, before.get(a.domain) ?? null, { roles: config.roles, keywords: config.keywords, technologies: config.technologies }, at)) };
     await st.write(`${name}.${stamp}`, record);
 
     // what this check verified makes the next one exact
@@ -195,7 +198,7 @@ export function registerMonitor(server: McpServer, kit: Kit): { summarize: (job:
     {
       title: "Watch accounts",
       description:
-        "Create an account monitor, or run its next check (call it with just the monitor's name, about weekly). For each company domain: new job postings, hiring surges and open leadership roles (Indeed), headcount band, followers and leadership changes (LinkedIn), and optionally rating, CEO and layoff mentions (Glassdoor). The first check is a baseline. Snapshots are kept in a key-value store on your own Apify account. Starts actor runs; returns a job_id.",
+        "Create an account monitor, or run its next check (call it with just the monitor's name, about weekly). For each company domain: new job postings, hiring surges and open leadership roles (Indeed), headcount band, followers and leadership changes (LinkedIn), and optionally technologies added to or removed from the website, and rating, CEO and layoff mentions (Glassdoor). The first check is a baseline. Snapshots are kept in a key-value store on your own Apify account. Starts actor runs; returns a job_id.",
       inputSchema: {
         monitor: z.string().regex(/^[a-z0-9][a-z0-9-]{0,40}$/).describe("The monitor's name: lower-case letters, digits, dashes."),
         accounts: z
@@ -204,16 +207,17 @@ export function registerMonitor(server: McpServer, kit: Kit): { summarize: (job:
           .max(200)
           .optional()
           .describe("Companies to watch. Needed the first time; later it replaces the list (accounts that stay keep their history)."),
-        signals: z.array(z.enum(SOURCES)).optional().describe("Default hiring, company, leadership. employer (Glassdoor) adds about $0.03 a check plus $0.013 an account, and a few minutes."),
+        signals: z.array(z.enum(SOURCES)).optional().describe("Default hiring, company, leadership. tech: what the website runs on (marketing automation, chat, analytics, shop, payments...), at no extra charge next to company or leadership. employer (Glassdoor) adds about $0.03 a check plus $0.013 an account, and a few minutes."),
         roles_of_interest: z.array(z.string()).max(8).optional().describe("Leadership roles to watch, e.g. 'VP Sales', 'Head of RevOps'. Default: any VP, chief, head or director."),
         job_keywords: z.array(z.string()).max(20).optional().describe("Report postings that mention these, e.g. 'Salesforce admin'."),
+        technologies: z.array(z.string()).max(30).optional().describe("With tech: products you sell against or alongside, e.g. 'Intercom', 'Marketo'. One appearing or disappearing is then a high signal."),
         country: z.string().length(2).optional().describe("Indeed's country site, two letters (default US)."),
         max_cost_usd: kit.args.maxCost,
         wait_s: kit.args.wait,
       },
       annotations: { title: "Watch accounts", ...kit.hints.run },
     },
-    ({ monitor, accounts, signals, roles_of_interest, job_keywords, country, max_cost_usd, wait_s }) =>
+    ({ monitor, accounts, signals, roles_of_interest, job_keywords, technologies, country, max_cost_usd, wait_s }) =>
       guard(async () => {
         const st = storage();
         const saved = await st.read<Config>(`${monitor}.config`);
@@ -240,6 +244,7 @@ export function registerMonitor(server: McpServer, kit: Kit): { summarize: (job:
           signals: signals ?? had?.signals ?? ["hiring", "company", "leadership"],
           roles: roles_of_interest ?? had?.roles ?? [],
           keywords: job_keywords ?? had?.keywords ?? [],
+          technologies: technologies ?? had?.technologies ?? [],
           country: (country ?? had?.country ?? "US").toUpperCase(),
           runs: had?.runs ?? [],
           pending: null,
@@ -263,7 +268,7 @@ export function registerMonitor(server: McpServer, kit: Kit): { summarize: (job:
         monitor: z.string(),
         checks: z.number().int().min(1).max(8).optional().describe("How many of the latest checks to cover (default 1)."),
         min_strength: z.enum(["low", "med", "high"]).optional(),
-        type: z.string().optional().describe("Only this signal, e.g. leader_left, leadership_opening, hiring_surge, job_keyword, headcount_band, layoffs_mentioned."),
+        type: z.string().optional().describe("Only this signal, e.g. leader_left, leadership_opening, hiring_surge, job_keyword, headcount_band, tech_added, tech_removed, layoffs_mentioned."),
         domain: z.string().optional(),
         format: z.enum(["json", "csv"]).optional().describe("csv: one line per signal, for Clay, n8n or a sheet. Default json."),
         limit: z.number().int().min(1).max(500).optional().describe("Default 50."),
@@ -297,7 +302,7 @@ export function registerMonitor(server: McpServer, kit: Kit): { summarize: (job:
     "account_timeline",
     {
       title: "Account timeline",
-      description: "One watched company: where it stands now (open jobs by function, headcount, known leaders, Glassdoor figures) and every signal so far, newest first. Free.",
+      description: "One watched company: where it stands now (open jobs by function, headcount, known leaders, tech stack, Glassdoor figures) and every signal so far, newest first. Free.",
       inputSchema: { monitor: z.string(), domain: z.string() },
       annotations: { title: "Account timeline", ...kit.hints.run, openWorldHint: true },
     },
@@ -319,6 +324,7 @@ export function registerMonitor(server: McpServer, kit: Kit): { summarize: (job:
           jobs_last_14_days: { total: now.jobs?.length ?? null, by_function: jobs, leadership: (now.jobs ?? []).filter((j) => j.leader).slice(0, 10).map((j) => ({ title: j.title, url: j.url })) },
           company: now.company ?? null,
           leaders: now.leaders ?? null,
+          tech_stack: now.tech ? Object.fromEntries([...new Set(now.tech.items.map((t) => t.category))].sort().map((c) => [c, now.tech!.items.filter((t) => t.category === c && !t.missing_since).map((t) => t.name)]).filter(([, n]) => n.length)) : null,
           employer: now.employer ?? null,
           signals: snaps.flatMap((s) => s.signals).reverse(),
           checks: snaps.map((s) => ({ at: s.at, jobs: s.jobs?.length ?? null, employees: s.company?.employees ?? null, followers: s.company?.followers ?? null, rating: s.employer?.rating ?? null })),
