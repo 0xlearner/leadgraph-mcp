@@ -48,7 +48,7 @@ export function bearer(request: Request): string | undefined {
 
 const INFO = `leadgraph-mcp ${VERSION}
 
-MCP server (Streamable HTTP) at /mcp: local lead generation (Google Maps businesses, their websites and social presence, decision-makers on LinkedIn).
+MCP server (Streamable HTTP) at /mcp: local lead generation (Google Maps businesses, their websites and social presence, decision-makers on LinkedIn), CRM contact freshness, and account buying signals.
 Send your Apify API token as "Authorization: Bearer <token>"; runs are billed to your Apify account.
 
 Claude Code:
