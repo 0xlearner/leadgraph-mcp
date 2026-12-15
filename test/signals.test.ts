@@ -129,3 +129,29 @@ describe("employer (Glassdoor)", () => {
   });
 });
 
+describe("tech signals", () => {
+  const CAT: Record<string, string> = { Intercom: "chat and support", Zendesk: "chat and support", Cloudflare: "hosting and CDN" };
+  const site = (names: string[], over = {}) => ({ sites: [{ businessId: "acme.test", techStack: { version: 1, complete: true, technologies: names.map((name) => ({ name, category: CAT[name], source: "page", evidence: name })), ...over } }] });
+
+  it("removed only after two misses, with what replaced it", () => {
+    const b = base(site(["Intercom", "Cloudflare"]));
+    expect(b.signals).toEqual([]);
+    const one = next(b, site(["Zendesk", "Cloudflare"]));
+    expect(one.signals).toMatchObject([{ type: "tech_added", strength: "med", summary: "added Zendesk (chat and support)" }]);
+    const two = next(one, site(["Zendesk", "Cloudflare"]), { ...opts, technologies: ["intercom"] } as typeof opts);
+    expect(two.signals).toMatchObject([{ type: "tech_removed", strength: "high", summary: "no longer loads Intercom (chat and support); added Zendesk" }]);
+    expect(types(next(two, site(["Zendesk", "Cloudflare"])))).toEqual([]); // said once
+  });
+
+  it("a blip, a partial read, an unread site and a new detector say nothing", () => {
+    const b = base(site(["Intercom", "Cloudflare"]));
+    const blip = next(b, site(["Cloudflare"]));
+    expect(types(blip)).toEqual([]);
+    expect(types(next(blip, site(["Intercom", "Cloudflare"])))).toEqual([]);
+    const partial = next(next(b, site(["Cloudflare"], { complete: false })), site(["Cloudflare"], { complete: false }));
+    expect(types(partial)).toEqual([]);
+    expect(types(next(partial, site(["Intercom", "Zendesk", "Cloudflare"])))).toEqual([]); // may have been there all along
+    expect(next(b, { sites: [{ businessId: "acme.test", techStack: null }] }).tech).toEqual(b.tech);
+    expect(types(next(b, site(["Zendesk"], { version: 2 })))).toEqual([]);
+  });
+});

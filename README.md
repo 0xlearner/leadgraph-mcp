@@ -181,7 +181,10 @@ Leads above are local businesses you don't know yet. This is the other half: con
 | `hiring` (Indeed) | new postings, a hiring surge, an open leadership role, a posting that names your `job_keywords` |
 | `company` (LinkedIn page) | headcount band or follower changes |
 | `leadership` (LinkedIn) | a leader who left or arrived |
+| `tech` (website, off by default, no extra charge) | a technology added or removed: marketing automation, chat, analytics, shop, payments and more, about 170. Name the ones you care about in `technologies` and they count as high |
 | `employer` (Glassdoor, off by default) | rating changes, a new CEO, reviews that mention layoffs |
+
+A technology counts as removed only after two checks in a row miss it. Tools loaded after consent, or used only inside a company, can't be seen.
 
 A source with nothing verified for a domain is listed under `not_read` and nothing is concluded from it. Nothing is scheduled for you: run `watch_accounts(monitor: "name")` about once a week, from a scheduled agent if you like. Snapshots are kept in the key-value store `leadgraph-account-monitors` on your own Apify account; delete it to forget everything. A check of three companies cost $0.05 to $0.08.
 

@@ -76,6 +76,21 @@ describe("account monitor", () => {
     expect(r.body.result).toMatchObject({ failed_sources: ["hiring"], not_read: { hiring: ["acme.test"] } });
   });
 
+  it("tech alone reads only the websites", async () => {
+    const site = (names: string[]) => [{ businessId: "acme.test", website: { url: "https://acme.test", status: "ok" }, techStack: { version: 1, complete: true, technologies: names.map((name) => ({ name, category: "chat and support", source: "page", evidence: "x" })) } }];
+    at("2026-12-01T08:00:00Z");
+    t.apify.datasets["ds-run1"] = site(["Intercom"]);
+    const r = await t.call("watch_accounts", { monitor: "t", accounts: [{ domain: "acme.test" }], signals: ["tech"], technologies: ["zendesk"] });
+    expect(r.body.result.not_read).toEqual({});
+    expect(t.apify.started).toHaveLength(1);
+    expect(t.apify.started[0].input.includeTechStack).toBe(true);
+    at("2026-12-08T08:00:00Z");
+    t.apify.datasets["ds-run2"] = site(["Intercom", "Zendesk"]);
+    const n = await t.call("watch_accounts", { monitor: "t" });
+    expect(n.body.result.top).toMatchObject([{ type: "tech_added", strength: "high" }]);
+    expect((await t.call("account_timeline", { monitor: "t", domain: "acme.test" })).body.tech_stack).toEqual({ "chat and support": ["Intercom", "Zendesk"] });
+  });
+
   it("needs accounts the first time, and respects the cost limit", async () => {
     expect((await t.call("watch_accounts", { monitor: "none" })).body.error).toMatch(/give accounts/);
     expect((await t.call("account_signals", { monitor: "none" })).body.error).toMatch(/No monitor/);

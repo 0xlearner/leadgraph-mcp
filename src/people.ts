@@ -48,6 +48,8 @@ export interface PresenceRow {
   presence?: Record<string, unknown>;
   linkedin?: { companies: string[]; profiles: string[] };
   flags?: string[];
+  /** With includeTechStack; null when the site couldn't be read. */
+  techStack?: { version: number; complete: boolean; technologies: { name: string; category: string; source: string; evidence: string }[] } | null;
 }
 
 export interface LinkedInRow {
