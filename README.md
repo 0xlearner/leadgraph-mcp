@@ -144,6 +144,7 @@ Leads above are local businesses you don't know yet. This is the other half: con
 |---|---|---|
 | `import_contacts` | Rows or CSV text (HubSpot and Salesforce headers recognised). Cleans names and merges duplicates first, so a person in three rows is checked once. | no |
 | `check_freshness` | Reads each person's public LinkedIn profile and the company's own team page. Run it again on its own result to search more broadly for the unverified. | yes |
+| `find_replacements` | For the people who left: who holds their role at the old company now? Up to three candidates each. | yes |
 | `freshness_sheet` | One row per person: status, confidence, current employer, evidence, recommended action. | no |
 | `export_contacts` | CSV with your record ids, one line per CRM row. `changes_only` leaves out everything that doesn't need an update. | no |
 
@@ -161,6 +162,21 @@ Leads above are local businesses you don't know yet. This is the other half: con
 **What public LinkedIn shows.** Most profiles show a visitor only the current employer; earlier jobs and dates are masked. `moved_on` is therefore usually empty, and `current_title` is what Google shows. The employer LinkedIn lists first can be a board seat: compare it with the title before you overwrite a field.
 
 **How well it does.** Checked on 76 real people (December 2026, without LinkedIn URLs): 57 got a verdict, 54 of them right; 19 (25%) stayed `unverified`, mostly because their public page hides the employer or Google has no page for them. Ten made-up contacts ("Maria Garcia at Plaid") gave five wrong `moved`, all `possible` and so all sent to `review`. Most real moves found by a search are `possible` too: expect to look at them. Executives are over-represented in the sample, so your list may differ. Running `check_freshness` again on the result resolved nobody else here; a LinkedIn URL helps more.
+
+### Someone left: who has the job now?
+
+`find_replacements(job_id)` takes a finished check and searches LinkedIn for the old company and the CRM title, then reads the profiles. It also uses the company's team page. The candidates appear in `freshness_sheet`, and the best one in `export_contacts` (`replacement_name`, `replacement_title`, `replacement_linkedin_url`, `replacement_confidence`).
+
+| Confidence | Means |
+|---|---|
+| `verified` | they work there in that role, and the company's own site says so |
+| `probable` | they work there in that role, by their profile, or by the team page alone |
+| `possible` | a narrower or wider remit, another level, or an employer that isn't certain |
+
+- It tells you who holds the role, not that they took over from your contact.
+- People write their own titles. In the live test one profile claimed to be the CEO of a company whose CEO is someone else; it came back as `possible`. At a large company "CFO" can also be a division's.
+- Contacts need a `title` in the CRM, or give `role`. Confirm departures marked `possible` first and pass those people's `contact_ids`.
+- Call it again with its own `job_id` to search the roles still without a candidate under another spelling of the title. In the live test (20 roles, December 2026) the first call found someone for 10 and the second for 3 more. The other 7 had nobody whose public page shows both the employer and the title. That cost $0.28 at list price.
 
 ### HubSpot and Salesforce
 

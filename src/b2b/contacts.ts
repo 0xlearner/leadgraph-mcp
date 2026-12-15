@@ -325,7 +325,7 @@ interface Job {
 }
 
 /** The employers a profile shows as current. */
-function currentJobs(r: LinkedInRow): Job[] {
+export function currentJobs(r: LinkedInRow): Job[] {
   const out: Job[] = [];
   const add = (company: string | undefined, url: string | null) => {
     if (company && !out.some((j) => squash(j.company) === squash(company))) out.push({ company, url });
@@ -508,17 +508,25 @@ function cell(v: unknown): string {
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-/** One line per CRM row (duplicates included), keyed by the CRM's id, for re-import. */
-export function freshnessCsv(rows: Freshness[]): string {
+/**
+ * One line per CRM row (duplicates included), keyed by the CRM's id, for
+ * re-import. With `replacements` (by contact key), the best one's columns too.
+ */
+export function freshnessCsv(rows: Freshness[], replacements?: Map<string, { name: string; title: string; linkedin_url: string | null; confidence: string }[]>): string {
   const head = [
     "id", "full_name", "crm_company", "status", "confidence", "recommended_action", "current_company", "current_title", "moved_on",
     "seen_on_company_site", "linkedin_url", "current_company_linkedin", "evidence", "checked_at",
+    ...(replacements ? ["replacement_name", "replacement_title", "replacement_linkedin_url", "replacement_confidence"] : []),
   ];
+  const now = (r: Freshness) => {
+    const p = replacements?.get(r.key)?.[0];
+    return replacements ? [p?.name, p?.title, p?.linkedin_url, p?.confidence] : [];
+  };
   const lines = rows.flatMap((r) =>
     r.input_row_ids.map((id) =>
       [
         id, r.name, r.crm_company, r.status, r.confidence, r.recommended_action, r.current_company, r.current_title, r.moved_on,
-        r.seen_on_company_site, r.profile_url, r.current_company_linkedin, r.evidence.map((e) => e.says).join("; "), r.checked_at,
+        r.seen_on_company_site, r.profile_url, r.current_company_linkedin, r.evidence.map((e) => e.says).join("; "), r.checked_at, ...now(r),
       ].map(cell).join(","),
     ),
   );

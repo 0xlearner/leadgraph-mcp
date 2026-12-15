@@ -19,6 +19,7 @@ import {
   type Freshness,
   type FreshnessPlan,
 } from "./contacts.js";
+import { findReplacements, leavers, planReplacements, retryQueries, type Replacement, type ReplacementPlan } from "./replace.js";
 import { registerMonitor } from "./monitor.js";
 import { Storage } from "./storage.js";
 
@@ -56,10 +57,11 @@ const MAX_ROWS = 1000;
 // one search takes about 9 s in the LinkedIn actor, whose runs stop after an hour
 const SECS_PER_SEARCH = 9;
 const MAX_SEARCHES = 300;
+const PER_ROLE = 4; // profiles read per role search
 const STATUSES = ["still_there", "moved", "left_unknown", "unverified"] as const;
 
 export function isB2b(kind: JobKind): boolean {
-  return kind === "contacts" || kind === "freshness" || kind === "freshness_retry" || kind === "signals";
+  return kind === "contacts" || kind === "freshness" || kind === "freshness_retry" || kind === "replacements" || kind === "signals";
 }
 
 function countBy(xs: (string | null)[]): Record<string, number> {
@@ -82,7 +84,7 @@ export function registerB2b(server: McpServer, kit: Kit): { summarize: (job: Job
   const linkedinRows = async (job: Job) =>
     (await Promise.all(job.runs.filter((r) => r.actor === "linkedin").map((r) => kit.apify().items<LinkedInRow>(r.ds, { fields: FIELDS })))).flat();
 
-  async function check(job: Job): Promise<{ contacts: Contact[]; rows: Freshness[] }> {
+  async function check(job: Job): Promise<{ contacts: Contact[]; rows: Freshness[]; sites: PresenceRow[] }> {
     const contacts = await contactsOf(job);
     const first = find(job, "freshness");
     if (!first) throw new Error("These contacts aren't checked yet: call check_freshness(job_id).");
@@ -93,9 +95,28 @@ export function registerB2b(server: McpServer, kit: Kit): { summarize: (job: Job
     ]);
     const once = checkContacts(contacts, { plan: [plan], rows, sites });
     const second = find(job, "freshness_retry");
-    if (!second) return { contacts, rows: once };
+    if (!second) return { contacts, rows: once, sites };
     const again = await linkedinRows(second);
-    return { contacts, rows: checkContacts(contacts, { plan: [plan, planRetry(contacts, once)], rows: [...rows, ...again], sites }) };
+    return { contacts, rows: checkContacts(contacts, { plan: [plan, planRetry(contacts, once)], rows: [...rows, ...again], sites }), sites };
+  }
+
+  /** With a finished find_replacements in the chain: contact key -> candidates. */
+  async function replacementsOf(job: Job, checked: Awaited<ReturnType<typeof check>>): Promise<{ gone: Contact[]; plan: ReplacementPlan; found: Map<string, Replacement[]>; unanswered: number; retry: string[] } | null> {
+    const rj = find(job, "replacements");
+    if (!rj) return null;
+    const rows: LinkedInRow[] = []; // a second call continues the first
+    for (let j: Job | undefined = rj; j?.kind === "replacements"; j = j.base) rows.push(...(await linkedinRows(j)));
+    const role = rj.params.role as string | undefined;
+    const gone = leavers(checked.contacts, checked.rows, rj.params.ids as string[] | undefined);
+    const plan = planReplacements(gone, role);
+    const answered = new Set(rows.map((r) => r.search?.query ?? ""));
+    const found = findReplacements(gone, checked.contacts, { rows, sites: checked.sites }, role);
+    return { gone, plan, found, unanswered: plan.roles.filter((r) => !r.queries.some((x) => answered.has(x))).length, retry: retryQueries(plan, found, answered) };
+  }
+
+  function replacementSpecs(queries: string[]): RunSpec[] {
+    const li: LinkedInPlanInput = { companyUrls: [], queries, peoplePerCompany: 0, resultsPerQuery: PER_ROLE };
+    return queries.length ? [{ actor: "linkedin", input: linkedinInput(li), memoryMb: linkedinMemory(li), role: "linkedin", events: linkedinEvents(li) }] : [];
   }
 
   function lookups(plan: FreshnessPlan, resultsPerQuery: number): LinkedInPlanInput {
@@ -117,14 +138,44 @@ export function registerB2b(server: McpServer, kit: Kit): { summarize: (job: Job
 
   const minutes = (plan: FreshnessPlan) => Math.ceil((60 + plan.queries.length * SECS_PER_SEARCH + plan.profileUrls.length * 0.5) / 60);
 
+  const searchMinutes = (n: number) => Math.ceil((60 + n * SECS_PER_SEARCH) / 60);
+
   async function estimate(list: RunSpec[]): Promise<number> {
     let usd = 0;
     for (const s of list) usd += cost(s.events, await kit.priceOf(s.actor));
     return Math.round(usd * 10_000) / 10_000;
   }
 
+  async function summarizeReplacements({ gone, plan, found, unanswered, retry }: NonNullable<Awaited<ReturnType<typeof replacementsOf>>>, rows: Freshness[]): Promise<Json> {
+    const by = new Map(rows.map((r) => [r.key, r]));
+    const best = gone.map((c) => ({ c, r: found.get(c.key)?.[0] }));
+    return {
+      people_who_left: gone.length,
+      best_candidate: countBy(best.map((b) => b.r?.confidence ?? null)),
+      roles: plan.roles.length,
+      ...(unanswered ? { roles_without_an_answer: unanswered } : {}),
+      ...(plan.no_title.length ? { without_a_title: plan.no_title.length } : {}),
+      top: best.filter((b) => b.r).sort((a, b) => Number(b.r!.same_role) - Number(a.r!.same_role)).slice(0, 15).map(({ c, r }) => ({ left: c.name, departure: by.get(c.key)?.confidence, company: c.company ?? c.domain, role: c.title, now: r!.name, title: r!.title, linkedin_url: r!.linkedin_url, confidence: r!.confidence })),
+      notes: [
+        "these people hold the role now, as far as their profile or the company's site shows; that they replaced the contact isn't known",
+        "people write their own titles, and a large company's divisions have their own CFOs and VPs: look at the profile before you write",
+        "departure possible: check that the contact really left before writing to the new person",
+        ...(unanswered ? ["roles_without_an_answer: the search returned nobody, or Google cut the run short before it got there; that doesn't mean nobody holds the role"] : []),
+        ...(plan.no_title.length ? ["without_a_title: the CRM has no title for them; give role to search for one anyway"] : []),
+      ],
+      next_steps: [
+        ...(retry.length ? [{ call: "find_replacements(job_id)", why: `search again for the ${retry.length} roles without a candidate, under another spelling of the title`, estimate_usd_at_most: await estimate(replacementSpecs(retry)), minutes_about: searchMinutes(retry.length) }] : []),
+        { call: "freshness_sheet(job_id, status: moved)", why: "free: each person who left with up to three candidates and the evidence" },
+        { call: "export_contacts(job_id)", why: "free: CSV with the best candidate's name, title and LinkedIn URL" },
+      ],
+    };
+  }
+
   async function summarize(job: Job): Promise<Json> {
-    const { contacts, rows } = await check(job);
+    const checked = await check(job);
+    const { contacts, rows } = checked;
+    const rep = await replacementsOf(job, checked);
+    if (rep) return summarizeReplacements(rep, rows);
     const open = rows.filter((r) => r.status === "unverified").length;
     const retry = planRetry(contacts, rows);
     const steps: Json[] = [
@@ -133,6 +184,11 @@ export function registerB2b(server: McpServer, kit: Kit): { summarize: (job: Job
     ];
     if (open && job.kind === "freshness" && retry.queries.length) {
       steps.push({ call: "check_freshness(job_id)", why: `a second, broader search for the ${retry.queries.length} unverified`, estimate_usd_at_most: await estimate(specs(retry, 2)), minutes_about: minutes(retry) });
+    }
+    const gone = leavers(contacts, rows);
+    const roles = planReplacements(gone);
+    if (roles.roles.length) {
+      steps.push({ call: "find_replacements(job_id)", why: `who holds the role now at the companies ${gone.length - roles.no_title.length} people left`, estimate_usd_at_most: await estimate(replacementSpecs(roles.roles.map((r) => r.queries[0]))), minutes_about: searchMinutes(roles.roles.length) });
     }
     return {
       contacts: rows.length,
@@ -234,6 +290,43 @@ export function registerB2b(server: McpServer, kit: Kit): { summarize: (job: Job
   );
 
   server.registerTool(
+    "find_replacements",
+    {
+      title: "Find replacement contacts",
+      description:
+        "For contacts a finished freshness check found to have left: who holds their role at the old company now? Searches LinkedIn by company and CRM title, and uses the team page the check already read. Returns up to three people each with a confidence and evidence; freshness_sheet and export_contacts then include them. Called again with its own job_id, it searches only the roles still without a candidate, under another spelling of the title. Starts an actor run; returns a job_id.",
+      inputSchema: {
+        job_id: kit.args.job,
+        contact_ids: z.array(z.string()).max(100).optional().describe("Only these contacts, by your CRM record id, e.g. the ones you confirmed have left. Default: everyone moved or left_unknown."),
+        role: z.string().min(2).max(80).optional().describe("The role to look for where the CRM has no title, e.g. 'VP Sales'."),
+        max_cost_usd: kit.args.maxCost,
+        wait_s: kit.args.wait,
+      },
+      annotations: { title: "Find replacement contacts", ...kit.hints.run },
+    },
+    ({ job_id, contact_ids, role, max_cost_usd, wait_s }) =>
+      guard(async () => {
+        let base = await decodeJob(job_id);
+        if (base.kind === "replacements" && !contact_ids?.length && !role) {
+          await kit.requireFinished(base);
+          const rep = (await replacementsOf(base, await check(base)))!;
+          if (!rep.retry.length) return fail("Nothing left to search: every role has a candidate, or was tried under every usual spelling. See freshness_sheet.");
+          return kit.startJob("replacements", replacementSpecs(rep.retry), base.params, max_cost_usd, wait_s, base);
+        }
+        while (base.kind === "replacements" && base.base) base = base.base; // another role, or other people
+        if (base.kind !== "freshness" && base.kind !== "freshness_retry") return fail("find_replacements takes the job id of a finished check_freshness.");
+        await kit.requireFinished(base);
+        const { contacts, rows } = await check(base);
+        const gone = leavers(contacts, rows, contact_ids);
+        if (!gone.length) return fail(contact_ids?.length ? "None of these contacts was found to have left." : "Nobody was found to have left.");
+        const plan = planReplacements(gone, role);
+        if (!plan.roles.length) return fail("The CRM has no job title for these contacts: give role, e.g. 'VP Sales'.");
+        if (plan.roles.length > MAX_SEARCHES) return fail(`${plan.roles.length} roles to search; at most ${MAX_SEARCHES} fit in one run. Give contact_ids.`);
+        return kit.startJob("replacements", replacementSpecs(plan.roles.map((r) => r.queries[0])), { ...(contact_ids?.length ? { ids: contact_ids } : {}), ...(role ? { role } : {}) }, max_cost_usd, wait_s, base);
+      }),
+  );
+
+  server.registerTool(
     "freshness_sheet",
     {
       title: "Freshness sheet",
@@ -252,12 +345,14 @@ export function registerB2b(server: McpServer, kit: Kit): { summarize: (job: Job
         const job = await decodeJob(job_id);
         await kit.requireFinished(job);
         const order = ["moved", "left_unknown", "still_there", "unverified"];
-        const rows = (await check(job)).rows
+        const checked = await check(job);
+        const rep = await replacementsOf(job, checked);
+        const rows = checked.rows
           .filter((r) => (!status || r.status === status) && (!action || r.recommended_action === action))
           .sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
         const from = offset ?? 0;
         const cap = Math.min(limit ?? 25, kit.maxRows);
-        return text({ total: rows.length, rows: rows.slice(from, from + cap), ...(rows.length > from + cap ? { next_offset: from + cap } : {}) });
+        return text({ total: rows.length, rows: rows.slice(from, from + cap).map((r) => (rep?.found.has(r.key) ? { ...r, replacements: rep.found.get(r.key) } : r)), ...(rows.length > from + cap ? { next_offset: from + cap } : {}) });
       }),
   );
 
@@ -273,9 +368,11 @@ export function registerB2b(server: McpServer, kit: Kit): { summarize: (job: Job
       guard(async () => {
         const job = await decodeJob(job_id);
         await kit.requireFinished(job);
-        const all = (await check(job)).rows.filter((r) => !changes_only || r.recommended_action === "update_company" || r.recommended_action === "re-find_contact");
+        const checked = await check(job);
+        const rep = await replacementsOf(job, checked);
+        const all = checked.rows.filter((r) => !changes_only || r.recommended_action === "update_company" || r.recommended_action === "re-find_contact");
         const rows = all.slice(0, kit.maxRows);
-        const out = format === "json" ? JSON.stringify(rows, null, 1) : freshnessCsv(rows);
+        const out = format === "json" ? JSON.stringify(rep ? rows.map((r) => ({ ...r, replacements: rep.found.get(r.key) ?? [] })) : rows, null, 1) : freshnessCsv(rows, rep?.found);
         const content = [{ type: "text" as const, text: out }];
         if (all.length > rows.length) content.push({ type: "text", text: `${all.length - rows.length} more contacts: ${kit.hostedNote}` });
         return { content };
