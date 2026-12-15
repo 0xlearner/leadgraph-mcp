@@ -10,6 +10,8 @@ then returns one scored, explained row per business, ready for your CRM (CSV), a
 
 > Most lead lists tell you a business exists. This one tells you whether anyone is home: a dental practice that last posted on Instagram 4 years ago, with the owner's LinkedIn and the front desk's inbox.
 
+It also checks whether the contacts in your CRM [still work where it says](#b2b-do-your-crm-contacts-still-work-there).
+
 Data comes from three actors on Apify, run on **your** Apify account (you pay per result, see [Costs](#costs)): [Google Maps Full Suite](https://apify.com/nextgensda/google-maps-full-suite), [Business Website Contacts & Social Media Presence](https://apify.com/nextgensda/business-presence) and [LinkedIn Profile & Company Search](https://apify.com/nextgensda/linkedin-scraper). The server itself is free and open source.
 
 ## What you can ask
@@ -133,6 +135,59 @@ All 0-100, computed on the server from the row (change them in `src/score.ts`):
   - `reputation`: 60 × rating gap to Google's "people also search for" competitors (0.5 stars = full; without them, 4.7 − rating over 0.7) + 20 × email + 20 × decision-maker tier.
 
 Flags explain the rest: `website_dead`, `no_public_email`, `instagram_inactive_90d`, `facebook_link_broken`, `no_tiktok_while_40pct_of_peers_have_one`, `no_decision_maker_found`, `rating_below_competitors`…
+
+## B2B: do your CRM contacts still work there?
+
+Leads above are local businesses you don't know yet. This is the other half: contacts you already have. Paste a CRM export and ask *"which of these people left, and where are they now?"*
+
+| Tool | What it does | Runs an actor |
+|---|---|---|
+| `import_contacts` | Rows or CSV text (HubSpot and Salesforce headers recognised). Cleans names and merges duplicates first, so a person in three rows is checked once. | no |
+| `check_freshness` | Reads each person's public LinkedIn profile and the company's own team page. Run it again on its own result to search more broadly for the unverified. | yes |
+| `freshness_sheet` | One row per person: status, confidence, current employer, evidence, recommended action. | no |
+| `export_contacts` | CSV with your record ids, one line per CRM row. `changes_only` leaves out everything that doesn't need an update. | no |
+
+| Status | Means | Action |
+|---|---|---|
+| `still_there` | a current employer on their profile is the CRM's company, or its own site names them | `keep` |
+| `moved` | their current employer is another company, and something ties this person to the old one | `update_company` |
+| `left_unknown` | the old job has ended and no current one is shown | `re-find_contact` |
+| `unverified` | nothing could be tied to the contact. **It doesn't mean they left** | `review` |
+
+**Confidence.** `verified`: the profile URL came from your CRM, or the old job is listed as ended. `probable`: their own text names the old company, or their work matches the CRM title. `possible`: only a hint (Google finds the company on a profile of that name); the action is then always `review`.
+
+**Give `linkedin_url` when you have it.** The identity is then certain, no search is needed (a search takes about 9 seconds, so one check takes at most 300 contacts without a URL), and it's cheaper: at most $0.004 a contact, against about $0.01 with a search. Reading the company's team page adds $0.003 a company.
+
+**What public LinkedIn shows.** Most profiles show a visitor only the current employer; earlier jobs and dates are masked. `moved_on` is therefore usually empty, and `current_title` is what Google shows. The employer LinkedIn lists first can be a board seat: compare it with the title before you overwrite a field.
+
+**How well it does.** Checked on 76 real people (December 2026, without LinkedIn URLs): 57 got a verdict, 54 of them right; 19 (25%) stayed `unverified`, mostly because their public page hides the employer or Google has no page for them. Ten made-up contacts ("Maria Garcia at Plaid") gave five wrong `moved`, all `possible` and so all sent to `review`. Most real moves found by a search are `possible` too: expect to look at them. Executives are over-represented in the sample, so your list may differ. Running `check_freshness` again on the result resolved nobody else here; a LinkedIn URL helps more.
+
+### HubSpot and Salesforce
+
+1. Export a view with the record id, name, company or company domain, email, title, and the LinkedIn URL if you keep one.
+2. `import_contacts` → `check_freshness` → `export_contacts(changes_only: true)`.
+3. Re-import with the record id as the key, and map the new employer to **its own property** (say, *Verified employer*) before you overwrite *Company name*. Don't map empty columns, so nothing your team typed gets blanked.
+
+### Watching accounts for buying signals
+
+| Tool | What it does | Runs an actor |
+|---|---|---|
+| `watch_accounts` | Create a monitor for up to 200 company domains, or run its next check. The first check is a baseline and reports nothing. | yes |
+| `account_signals` | What changed: one row per signal with its evidence, strength and an `account_score` per company. `format: "csv"` for Clay, n8n or a sheet. | no |
+| `account_timeline` | One company: open jobs by function, headcount, known leaders, every signal so far. | no |
+
+| Source | Signals |
+|---|---|
+| `hiring` (Indeed) | new postings, a hiring surge, an open leadership role, a posting that names your `job_keywords` |
+| `company` (LinkedIn page) | headcount band or follower changes |
+| `leadership` (LinkedIn) | a leader who left or arrived |
+| `employer` (Glassdoor, off by default) | rating changes, a new CEO, reviews that mention layoffs |
+
+A source with nothing verified for a domain is listed under `not_read` and nothing is concluded from it. Nothing is scheduled for you: run `watch_accounts(monitor: "name")` about once a week, from a scheduled agent if you like. Snapshots are kept in the key-value store `leadgraph-account-monitors` on your own Apify account; delete it to forget everything. A check of three companies cost $0.05 to $0.08.
+
+### Personal data
+
+Only public professional data is read; no personal emails or phone numbers are looked up. Imported contacts are saved in a private, unnamed dataset on **your** Apify account, which Apify deletes after your plan's retention period; the job id carries no names. For people in the EU or UK you need a lawful basis (usually legitimate interest, documented); `exclude_countries` leaves contacts out by their country column.
 
 ## Costs
 

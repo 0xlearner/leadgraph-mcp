@@ -26,11 +26,11 @@ import {
   presenceInput,
   prices,
   type ActorKey,
-  type EventCounts,
   type LinkedInPlanInput,
   type MapsSearch,
   type Platform,
 } from "./actors.js";
+import { isB2b, registerB2b, type RunSpec } from "./b2b/tools.js";
 import { exportSheet, type ExportFormat } from "./export.js";
 import { allRuns, decodeJob, encodeJob, find, type ImportedRow, type Job, type JobKind, type JobRun } from "./jobs.js";
 import { fromImported, fromPlaces, pickLeads, type Lead, type LeadPick } from "./leads.js";
@@ -46,7 +46,7 @@ import {
 } from "./people.js";
 import { buildSheet, FOCUSES, leadScore, type Focus, type SheetRow } from "./score.js";
 
-export const VERSION = "0.1.2";
+export const VERSION = "0.2.0";
 
 /** Per-call state: on the Worker one server object serves many calls in turn. */
 export interface CallContext {
@@ -87,6 +87,8 @@ Every step shows its cost estimate first and refuses to start above max_cost_usd
 
 Free once a step finished: lead_sheet (the joined, scored list, filter and sort by focus: social_agency, web_agency, b2b_sales, reputation), lead_profile (one business, every field and its evidence), export_leads (CSV for a CRM, JSON, Cypher for Neo4j).
 
+For B2B contacts you already have (a CRM list), a separate chain: import_contacts (rows or CSV) -> check_freshness: does each person still work there? -> freshness_sheet / export_contacts. unverified means nothing could be tied to the contact, never that they left; show confidence "possible" rows as needing a human check.
+
 Emails are the business's own inboxes (info@, office@...) unless personal_emails is turned on. Use the data lawfully (GDPR, CAN-SPAM, PECR) when contacting people.`;
 
 type Json = Record<string, unknown>;
@@ -97,14 +99,6 @@ function text(obj: unknown) {
 
 function fail(message: string, extra: Json = {}) {
   return { content: [{ type: "text" as const, text: JSON.stringify({ error: message, ...extra }, null, 1) }], isError: true };
-}
-
-interface RunSpec {
-  actor: ActorKey;
-  input: Json;
-  memoryMb: number;
-  role: string;
-  events: EventCounts; // upper-bound estimate
 }
 
 const RUN_TOOL = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true };
@@ -167,7 +161,7 @@ export function createServer(opts: ServerOptions): McpServer {
 
   // ---- job lifecycle ------------------------------------------------------------------
 
-  async function startJob(kind: JobKind, specs: RunSpec[], params: Json, maxCost: number | undefined, waitSecs: number | undefined, base?: Job) {
+  async function startJob(kind: JobKind, specs: RunSpec[], params: Json, maxCost: number | undefined, waitSecs: number | undefined, base?: Job, onStarted?: (jobId: string) => Promise<void>) {
     const est = await estimate(specs);
     const limit = maxCost ?? 5;
     if (est > limit) {
@@ -185,6 +179,7 @@ export function createServer(opts: ServerOptions): McpServer {
       runs.push({ id: r.id, ds: r.datasetId, actor: s.actor, role: s.role });
     }
     const job: Job = { v: 1, kind, runs, params, createdAt: new Date().toISOString(), base };
+    await onStarted?.(await encodeJob(job));
     return status(job, waitSecs ?? defaultWait, { estimate_usd: est });
   }
 
@@ -217,8 +212,8 @@ export function createServer(opts: ServerOptions): McpServer {
       return fail("The actor run failed.", { job_id: jobId, step: job.kind, runs, charged_usd: spent });
     }
     try {
-      const data = await collect(job);
-      return text({ job_id: jobId, step: job.kind, status: "SUCCEEDED", charged_usd: spent, ...extra, result: await summarize(job, data) });
+      const result = isB2b(job.kind) ? await b2b.summarize(job) : await summarize(job, await collect(job));
+      return text({ job_id: jobId, step: job.kind, status: "SUCCEEDED", charged_usd: spent, ...extra, result });
     } catch (err) {
       return fail(`The runs finished, but reading their data failed: ${(err as Error).message}`, { job_id: jobId, runs });
     }
@@ -649,6 +644,23 @@ export function createServer(opts: ServerOptions): McpServer {
         return { content: [{ type: "text" as const, text: out + note }] };
       }),
   );
+
+  const b2b = registerB2b(server, {
+    apify,
+    fetch: counted,
+    token,
+    priceOf,
+    startJob,
+    status: (job, waitSecs) => status(job, waitSecs ?? defaultWait),
+    requireFinished,
+    text,
+    fail,
+    guard,
+    maxRows: limits.sheetRows ?? 1000,
+    hostedNote: HOSTED_NOTE,
+    args: { job: jobArg, wait: waitArg, maxCost: maxCostArg },
+    hints: { run: RUN_TOOL, read: READ_TOOL },
+  });
 
   return server;
 }

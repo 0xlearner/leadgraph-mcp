@@ -58,18 +58,21 @@ export interface LinkedInRow {
   location?: string;
   company?: string;
   current_companies?: string[];
-  experience?: { company?: string; title?: string; current?: boolean }[];
+  experience?: { company?: string; company_url?: string | null; title?: string; start?: string | null; end?: string | null; current?: boolean }[];
   education?: { school?: string; degree?: string }[];
   about?: string;
   websites?: string[];
   hydrated?: boolean;
-  search?: { query?: string; title?: string; snippet?: string } | null;
+  search?: { query?: string; title?: string; snippet?: string; position?: number } | null;
   fromCompany?: string | null;
   // company rows
   slug?: string;
   website?: string | null;
   size?: string;
   industry?: string;
+  employees?: number | null;
+  followers?: number | null;
+  scrapedAt?: string;
   people?: { name: string; url: string }[];
 }
 

@@ -203,7 +203,7 @@ interface NameMatch {
 }
 
 /** Name words in order (nameTokens' normalization, duplicates kept). */
-function orderedTokens(text: string): string[] {
+export function orderedTokens(text: string): string[] {
   return text
     .normalize("NFKD")
     .replace(/\p{M}/gu, "")

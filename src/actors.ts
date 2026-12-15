@@ -1,5 +1,5 @@
 /**
- * The three Apify actors behind the pipeline, their run inputs, and cost
+ * The Apify actors behind the tools, their run inputs, and cost
  * estimates from their pay-per-event prices (upper bounds). Only the actors'
  * public input fields are used (their input schemas are public on the Store).
  */
@@ -10,6 +10,8 @@ export const ACTORS = {
   maps: "nextgensda~google-maps-full-suite",
   presence: "nextgensda~business-presence",
   linkedin: "nextgensda~linkedin-scraper",
+  indeed: "nextgensda~indeed-jobs",
+  glassdoor: "nextgensda~glassdoor-scraper",
 } as const;
 
 export type ActorKey = keyof typeof ACTORS;
@@ -32,6 +34,16 @@ export const FALLBACK_PRICES: Record<ActorKey, Record<string, number>> = {
     profile: 0.002,
     "profile-details": 0.002,
     company: 0.0025,
+  },
+  indeed: {
+    "apify-actor-start": 0.001,
+    job: 0.0001,
+  },
+  glassdoor: {
+    "apify-actor-start": 0.001,
+    "browser-start": 0.03, // once per run that reads company data
+    company: 0.003,
+    review: 0.001,
   },
 };
 
@@ -139,6 +151,7 @@ export function presenceEvents(n: number, platforms: number): EventCounts {
 
 export interface LinkedInPlanInput {
   companyUrls: string[];
+  profileUrls?: string[];
   queries: string[];
   peoplePerCompany: number;
   resultsPerQuery: number;
@@ -150,12 +163,12 @@ export function linkedinMemory(plan: LinkedInPlanInput): number {
 }
 
 export function linkedinMaxRows(plan: LinkedInPlanInput): number {
-  return plan.companyUrls.length * (1 + plan.peoplePerCompany) + plan.queries.length * plan.resultsPerQuery;
+  return plan.companyUrls.length * (1 + plan.peoplePerCompany) + (plan.profileUrls?.length ?? 0) + plan.queries.length * plan.resultsPerQuery;
 }
 
 export function linkedinInput(plan: LinkedInPlanInput): Record<string, unknown> {
   return {
-    startUrls: plan.companyUrls.map((url) => ({ url })),
+    startUrls: [...plan.companyUrls, ...(plan.profileUrls ?? [])].map((url) => ({ url })),
     googleQueries: plan.queries,
     includeCompanyPeople: plan.peoplePerCompany,
     maxPagesPerQuery: 1,
@@ -167,7 +180,7 @@ export function linkedinInput(plan: LinkedInPlanInput): Record<string, unknown> 
 }
 
 export function linkedinEvents(plan: LinkedInPlanInput): EventCounts {
-  const profiles = plan.companyUrls.length * plan.peoplePerCompany + plan.queries.length * plan.resultsPerQuery;
+  const profiles = plan.companyUrls.length * plan.peoplePerCompany + (plan.profileUrls?.length ?? 0) + plan.queries.length * plan.resultsPerQuery;
   return {
     "apify-actor-start": starts(linkedinMemory(plan)),
     ...(plan.queries.length ? { "search-start": 1 } : {}),

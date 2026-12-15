@@ -24,6 +24,10 @@ export interface FakeApify {
   status: string; // what runs report (RUNNING to test polling)
   me: string;
   requests: number;
+  /** Key-value store records by key (one store). */
+  records: Record<string, any>;
+  /** Runs (by id) that end FAILED. */
+  failed: Set<string>;
   /** Extra datasets by id (placegraph runs). */
   datasets: Record<string, any[]>;
   /** Fail the next n requests with this status. */
@@ -38,6 +42,8 @@ export function fakeApify(): FakeApify {
     me: "someone",
     requests: 0,
     datasets: {},
+    records: {},
+    failed: new Set(),
     failNext: { status: 0, n: 0 },
     fetch: async (url, init) => {
       state.requests++;
@@ -60,12 +66,29 @@ export function fakeApify(): FakeApify {
         const id = m[1];
         const known = runs.get(id) ?? (state.datasets[`ds-${id}`] ? { actor: "pg", ds: "" } : undefined);
         if (!known) return json({ error: { message: "not found" } }, 404);
-        return json({ data: { id, status: state.status, defaultDatasetId: `ds-${id}`, chargedEventCounts: { "apify-actor-start": 1 }, stats: { runTimeSecs: 30 } } });
+        return json({ data: { id, status: state.failed.has(id) ? "FAILED" : state.status, defaultDatasetId: `ds-${id}`, chargedEventCounts: { "apify-actor-start": 1 }, stats: { runTimeSecs: 30 } } });
+      }
+      if (init?.method === "POST" && u.pathname === "/v2/key-value-stores") return json({ data: { id: "kv1", name: u.searchParams.get("name") } }, 201);
+      if ((m = u.pathname.match(/^\/v2\/key-value-stores\/kv1\/records\/(.+)$/))) {
+        if (init?.method === "PUT") {
+          state.records[m[1]] = JSON.parse(String(init.body));
+          return new Response(null, { status: 201 });
+        }
+        return m[1] in state.records ? json(state.records[m[1]]) : json({ error: { message: "no record" } }, 404);
+      }
+      if (init?.method === "POST" && u.pathname === "/v2/datasets") {
+        const id = `stored${Object.keys(state.datasets).length + 1}`;
+        state.datasets[id] = [];
+        return json({ data: { id } }, 201);
       }
       if ((m = u.pathname.match(/^\/v2\/datasets\/([^/]+)\/items$/))) {
         const ds = m[1];
+        if (init?.method === "POST") {
+          state.datasets[ds].push(...JSON.parse(String(init.body)));
+          return json({}, 201);
+        }
         const run = runs.get(ds.replace(/^ds-/, ""));
-        const rows = state.datasets[ds] ?? (run ? fixture(run.ds) : []);
+        const rows = state.datasets[ds] ?? (run ? run.ds ? fixture(run.ds) : [] : []);
         const offset = Number(u.searchParams.get("offset") ?? 0);
         const limit = Number(u.searchParams.get("limit") ?? 1000);
         return json(rows.slice(offset, offset + limit));
