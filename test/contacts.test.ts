@@ -106,7 +106,7 @@ describe("verdicts", () => {
   it("namesakes, and a site that disagrees, need a review", () => {
     expect(run([{ current_companies: ["Globex"] }, { current_companies: ["Initech"] }])).toMatchObject({ status: "moved", confidence: "possible", recommended_action: "review" });
     const site = { people: [{ name: "Jane Roe", role: null, credential: null, source: "team" }] };
-    expect(run([{ current_companies: ["Globex"] }], { site })).toMatchObject({ status: "still_there", confidence: "possible", current_company: "Acme Robotics", recommended_action: "review" });
+    expect(run([{ current_companies: ["Globex"] }], { site })).toMatchObject({ status: "still_there", confidence: "possible", current_company: "Acme Robotics", profile_url: null, current_title: null, recommended_action: "review" });
     expect(run([{ current_companies: ["Globex"], about: "Formerly at Acme Robotics." }], { site })).toMatchObject({ status: "moved", confidence: "possible", recommended_action: "review" });
     // a namesake elsewhere doesn't outweigh the one who works there
     expect(run([{ current_companies: ["Globex"] }, { current_companies: ["Acme Robotics"] }])).toMatchObject({ status: "still_there", confidence: "verified" });

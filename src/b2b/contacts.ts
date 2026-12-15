@@ -443,6 +443,7 @@ export function checkContacts(contacts: Contact[], d: FreshnessData): Freshness[
     const best = judged[0];
     let v: Verdict = best?.v ?? { status: "unverified", confidence: null, current_company: null, current_company_linkedin: null, moved_on: null, evidence: [], tied: false };
     let { status, confidence } = v;
+    let shown: typeof best | undefined = best; // the profile the row links to
     const evidence = [...v.evidence];
 
     // namesakes who each look like they left can't all be the contact
@@ -455,6 +456,7 @@ export function checkContacts(contacts: Contact[], d: FreshnessData): Freshness[
         // only a search hint says they moved, the company itself that they didn't: a namesake, or an old team page
         [status, confidence] = ["still_there", "possible"];
         v = { ...v, current_company: null, current_company_linkedin: null };
+        shown = undefined;
       } else if (status === "moved" && confidence !== "verified") confidence = "possible"; // the two sources disagree
       else if (status !== "moved") [status, confidence] = ["still_there", "probable"];
     }
@@ -475,10 +477,10 @@ export function checkContacts(contacts: Contact[], d: FreshnessData): Freshness[
       confidence,
       current_company: known ? (v.current_company ?? (status === "still_there" ? companyLabel(c) : null)) : null,
       current_company_linkedin: known ? v.current_company_linkedin : null,
-      current_title: known && best ? currentTitle(best.r, v.current_company) : null,
+      current_title: known && shown ? currentTitle(shown.r, v.current_company) : null,
       moved_on: v.moved_on,
       seen_on_company_site: onSite ? true : readSite ? false : null,
-      profile_url: known && best ? best.r.url : null,
+      profile_url: known && shown ? shown.r.url : null,
       recommended_action: action(status, confidence),
       evidence,
       checked_at: best?.r.scrapedAt ?? null,
