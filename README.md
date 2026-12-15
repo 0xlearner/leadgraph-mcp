@@ -160,7 +160,7 @@ Leads above are local businesses you don't know yet. This is the other half: con
 
 **What public LinkedIn shows.** Most profiles show a visitor only the current employer; earlier jobs and dates are masked. `moved_on` is therefore usually empty, and `current_title` is what Google shows. The employer LinkedIn lists first can be a board seat: compare it with the title before you overwrite a field.
 
-**How well it does.** Checked on 76 real people (December 2026, without LinkedIn URLs, both passes): 57 got a verdict, 54 of them right; 19 (25%) stayed `unverified`, mostly because their public page hides the employer or Google has no page for them. Ten made-up contacts ("Maria Garcia at Plaid") gave five wrong `moved`, all `possible` and so all sent to `review`. Most real moves found by a search are `possible` too: expect to look at them. Executives are over-represented in the sample, so your list may differ.
+**How well it does.** Checked on 76 real people (December 2026, without LinkedIn URLs): 57 got a verdict, 54 of them right; 19 (25%) stayed `unverified`, mostly because their public page hides the employer or Google has no page for them. Ten made-up contacts ("Maria Garcia at Plaid") gave five wrong `moved`, all `possible` and so all sent to `review`. Most real moves found by a search are `possible` too: expect to look at them. Executives are over-represented in the sample, so your list may differ. Running `check_freshness` again on the result resolved nobody else here; a LinkedIn URL helps more.
 
 ### HubSpot and Salesforce
 
