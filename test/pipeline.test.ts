@@ -21,7 +21,7 @@ describe("tools", () => {
   it("every tool has a title and read/destructive hints", async () => {
     const { tools } = await t.client.listTools();
     expect(tools.map((x) => x.name).sort()).toEqual(
-      ["account_signals", "account_timeline", "check_freshness", "check_presence", "estimate_pipeline", "export_contacts", "export_leads", "find_businesses", "find_decision_makers", "freshness_sheet", "import_businesses", "import_contacts", "job_status", "lead_profile", "lead_sheet", "watch_accounts"].sort(),
+      ["account_signals", "account_timeline", "check_freshness", "check_presence", "estimate_pipeline", "export_contacts", "export_leads", "find_businesses", "find_decision_makers", "find_replacements", "freshness_sheet", "import_businesses", "import_contacts", "job_status", "lead_profile", "lead_sheet", "watch_accounts"].sort(),
     );
     for (const x of tools) {
       expect(x.annotations?.title, x.name).toBeTruthy();
@@ -29,7 +29,7 @@ describe("tools", () => {
       expect(typeof x.annotations?.destructiveHint, x.name).toBe("boolean");
     }
     const runTools = tools.filter((x) => x.annotations?.readOnlyHint === false).map((x) => x.name).sort();
-    expect(runTools).toEqual(["account_signals", "account_timeline", "check_freshness", "check_presence", "find_businesses", "find_decision_makers", "import_contacts", "watch_accounts"]);
+    expect(runTools).toEqual(["account_signals", "account_timeline", "check_freshness", "check_presence", "find_businesses", "find_decision_makers", "find_replacements", "import_contacts", "watch_accounts"]);
   });
 
   it("estimates before spending", async () => {

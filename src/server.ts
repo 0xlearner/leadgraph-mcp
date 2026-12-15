@@ -87,7 +87,7 @@ Every step shows its cost estimate first and refuses to start above max_cost_usd
 
 Free once a step finished: lead_sheet (the joined, scored list, filter and sort by focus: social_agency, web_agency, b2b_sales, reputation), lead_profile (one business, every field and its evidence), export_leads (CSV for a CRM, JSON, Cypher for Neo4j).
 
-For B2B contacts you already have (a CRM list), a separate chain: import_contacts (rows or CSV) -> check_freshness: does each person still work there? -> freshness_sheet / export_contacts. unverified means nothing could be tied to the contact, never that they left; show confidence "possible" rows as needing a human check.
+For B2B contacts you already have (a CRM list), a separate chain: import_contacts (rows or CSV) -> check_freshness: does each person still work there? -> freshness_sheet / export_contacts. find_replacements then looks for who holds the role of those who left. unverified means nothing could be tied to the contact, never that they left; show confidence "possible" rows as needing a human check.
 
 Emails are the business's own inboxes (info@, office@...) unless personal_emails is turned on. Use the data lawfully (GDPR, CAN-SPAM, PECR) when contacting people.`;
 

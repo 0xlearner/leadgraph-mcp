@@ -2,12 +2,13 @@
  * Jobs are stateless: a job id encodes its Apify runs, the step's parameters
  * and the job it builds on, so any server instance (any Worker isolate) can
  * answer for it. Nothing secret goes in. Each pipeline step is its own job:
- * businesses -> presence -> people, and contacts -> freshness (-> freshness_retry).
+ * businesses -> presence -> people, and contacts -> freshness (-> freshness_retry)
+ * (-> replacements).
  */
 
 import type { ActorKey } from "./actors.js";
 
-export type JobKind = "businesses" | "presence" | "people" | "contacts" | "freshness" | "freshness_retry" | "signals";
+export type JobKind = "businesses" | "presence" | "people" | "contacts" | "freshness" | "freshness_retry" | "replacements" | "signals";
 
 export interface JobRun {
   id: string; // Apify run id
