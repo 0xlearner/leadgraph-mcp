@@ -7,7 +7,7 @@
 
 import type { ActorKey } from "./actors.js";
 
-export type JobKind = "businesses" | "presence" | "people" | "contacts" | "freshness" | "freshness_retry";
+export type JobKind = "businesses" | "presence" | "people" | "contacts" | "freshness" | "freshness_retry" | "signals";
 
 export interface JobRun {
   id: string; // Apify run id

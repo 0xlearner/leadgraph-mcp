@@ -161,7 +161,7 @@ export function createServer(opts: ServerOptions): McpServer {
 
   // ---- job lifecycle ------------------------------------------------------------------
 
-  async function startJob(kind: JobKind, specs: RunSpec[], params: Json, maxCost: number | undefined, waitSecs: number | undefined, base?: Job) {
+  async function startJob(kind: JobKind, specs: RunSpec[], params: Json, maxCost: number | undefined, waitSecs: number | undefined, base?: Job, onStarted?: (jobId: string) => Promise<void>) {
     const est = await estimate(specs);
     const limit = maxCost ?? 5;
     if (est > limit) {
@@ -179,6 +179,7 @@ export function createServer(opts: ServerOptions): McpServer {
       runs.push({ id: r.id, ds: r.datasetId, actor: s.actor, role: s.role });
     }
     const job: Job = { v: 1, kind, runs, params, createdAt: new Date().toISOString(), base };
+    await onStarted?.(await encodeJob(job));
     return status(job, waitSecs ?? defaultWait, { estimate_usd: est });
   }
 
@@ -650,6 +651,7 @@ export function createServer(opts: ServerOptions): McpServer {
     token,
     priceOf,
     startJob,
+    status: (job, waitSecs) => status(job, waitSecs ?? defaultWait),
     requireFinished,
     text,
     fail,

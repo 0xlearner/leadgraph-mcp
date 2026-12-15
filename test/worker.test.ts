@@ -28,7 +28,7 @@ describe("worker", () => {
     expect(r1.headers.get("access-control-allow-origin")).toBe("*");
     expect((await r1.json()).result.serverInfo.name).toBe("leadgraph-mcp");
     const r2 = await handle(rpc({ jsonrpc: "2.0", id: 2, method: "tools/list" }));
-    expect((await r2.json()).result.tools.length).toBe(13);
+    expect((await r2.json()).result.tools.length).toBe(16);
   });
 
   it("runs a tool with the caller's own token", async () => {

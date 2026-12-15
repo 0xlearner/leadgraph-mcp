@@ -1,4 +1,4 @@
-/** The B2B tools: CRM contacts in, who still works there out. */
+/** The B2B tools: the freshness of CRM contacts here, account monitors in monitor.ts. */
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -19,6 +19,7 @@ import {
   type Freshness,
   type FreshnessPlan,
 } from "./contacts.js";
+import { registerMonitor } from "./monitor.js";
 import { Storage } from "./storage.js";
 
 type Json = Record<string, unknown>;
@@ -37,7 +38,8 @@ export interface Kit {
   fetch: FetchLike;
   token: () => string;
   priceOf: (actor: ActorKey) => Promise<Record<string, number>>;
-  startJob: (kind: JobKind, specs: RunSpec[], params: Json, maxCost: number | undefined, waitSecs: number | undefined, base?: Job) => Promise<any>;
+  startJob: (kind: JobKind, specs: RunSpec[], params: Json, maxCost: number | undefined, waitSecs: number | undefined, base?: Job, onStarted?: (jobId: string) => Promise<void>) => Promise<any>;
+  status: (job: Job, waitSecs?: number) => Promise<any>;
   requireFinished: (job: Job) => Promise<void>;
   text: (obj: unknown) => any;
   fail: (message: string, extra?: Json) => any;
@@ -57,7 +59,7 @@ const MAX_SEARCHES = 300;
 const STATUSES = ["still_there", "moved", "left_unknown", "unverified"] as const;
 
 export function isB2b(kind: JobKind): boolean {
-  return kind === "contacts" || kind === "freshness" || kind === "freshness_retry";
+  return kind === "contacts" || kind === "freshness" || kind === "freshness_retry" || kind === "signals";
 }
 
 function countBy(xs: (string | null)[]): Record<string, number> {
@@ -280,5 +282,6 @@ export function registerB2b(server: McpServer, kit: Kit): { summarize: (job: Job
       }),
   );
 
-  return { summarize };
+  const monitor = registerMonitor(server, kit);
+  return { summarize: (job) => (job.kind === "signals" ? monitor.summarize(job) : summarize(job)) };
 }

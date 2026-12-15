@@ -168,6 +168,23 @@ Leads above are local businesses you don't know yet. This is the other half: con
 2. `import_contacts` → `check_freshness` → `export_contacts(changes_only: true)`.
 3. Re-import with the record id as the key, and map the new employer to **its own property** (say, *Verified employer*) before you overwrite *Company name*. Don't map empty columns, so nothing your team typed gets blanked.
 
+### Watching accounts for buying signals
+
+| Tool | What it does | Runs an actor |
+|---|---|---|
+| `watch_accounts` | Create a monitor for up to 200 company domains, or run its next check. The first check is a baseline and reports nothing. | yes |
+| `account_signals` | What changed: one row per signal with its evidence, strength and an `account_score` per company. `format: "csv"` for Clay, n8n or a sheet. | no |
+| `account_timeline` | One company: open jobs by function, headcount, known leaders, every signal so far. | no |
+
+| Source | Signals |
+|---|---|
+| `hiring` (Indeed) | new postings, a hiring surge, an open leadership role, a posting that names your `job_keywords` |
+| `company` (LinkedIn page) | headcount band or follower changes |
+| `leadership` (LinkedIn) | a leader who left or arrived |
+| `employer` (Glassdoor, off by default) | rating changes, a new CEO, reviews that mention layoffs |
+
+A source with nothing verified for a domain is listed under `not_read` and nothing is concluded from it. Nothing is scheduled for you: run `watch_accounts(monitor: "name")` about once a week, from a scheduled agent if you like. Snapshots are kept in the key-value store `leadgraph-account-monitors` on your own Apify account; delete it to forget everything. A check of three companies cost $0.05 to $0.08.
+
 ### Personal data
 
 Only public professional data is read; no personal emails or phone numbers are looked up. Imported contacts are saved in a private, unnamed dataset on **your** Apify account, which Apify deletes after your plan's retention period; the job id carries no names. For people in the EU or UK you need a lawful basis (usually legitimate interest, documented); `exclude_countries` leaves contacts out by their country column.
