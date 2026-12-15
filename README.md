@@ -25,7 +25,7 @@ Data comes from three actors on Apify, run on **your** Apify account (you pay pe
 | **Reputation management** | "From my placegraph territory job: businesses trailing their competitors, with their owners" | `reputation` |
 | **CRM / RevOps** | "Add social accounts and decision-makers to these 80 accounts" (your rows) | any |
 
-**[Worked examples](examples/README.md)**: one per use case, run from a plain prompt in Claude Code, with the tools it picked, its answer and the Apify cost ($0.04 to $0.66 each, six use cases).
+**[Worked examples](examples/README.md)**: one per use case, run from a plain prompt in Claude Code, with the tools it picked, its answer and the Apify cost ($0.04 to $0.66 each, six use cases). **[n8n workflows](examples/n8n/README.md)**: weekly account signals and a monthly CRM freshness check, ready to import.
 
 ### Example: 15 Austin dentists (December 2026)
 

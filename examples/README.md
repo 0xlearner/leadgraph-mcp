@@ -11,4 +11,13 @@ One worked example per use case: the prompt, the tools Claude picked, its answer
 | [CRM enrichment: five Atlanta salons from a CRM export](crm-enrichment.md) | CRM enrichment | $0.04 |
 | [Medical billing and coding: independent family practices in Houston](medical-billing.md) | B2B sales to medical practices (billing, coding, insurance claims) | $0.23 |
 
+## On a schedule, with n8n
+
+The same tools without an AI agent: [two n8n workflows to import](n8n/README.md), each with an example run from 2026-12-15.
+
+| Example | Use case | Apify cost |
+|---|---|---|
+| [Account signals: a weekly check from n8n to Slack](account-signals.md) | buying signals at target accounts | $0.10 a check for 2 accounts |
+| [CRM freshness: who left, and who has the job now](crm-freshness.md) | keeping CRM contacts up to date | $0.06 for 3 contacts |
+
 Costs are what the actors charged (pay per event) for that run. Claude's own usage is separate.
