@@ -64,6 +64,8 @@ describe("prices", () => {
     const [x, y] = [site([], pricing({ Proxy: "$100", Support: "$150" })), site([], pricing({ Proxy: "$150" }))];
     expect(run(x, y, y)).toEqual([[], [], ["pricing_changed low: amounts on the pricing page changed; gone $100"]]);
     expect(run(site([], pricing({ Basic: "$14" }, ["$15"])), site([], pricing({ Basic: "$15" })), site([], pricing({ Basic: "$15" })))[2][0]).toMatch(/high: pricing page: Basic \$14 -> \$15/);
+    const eur2 = site([], pricing({ Starter: "€30" }));
+    expect(run(a, eur, eur, eur2, eur2)[4]).toEqual(["pricing_changed high: pricing page: Starter €22 -> €30"]);
     expect(comparePrices({ url: "", prices: ["$20.00"], plans: [] }, { url: "", prices: ["$20"], plans: [] })).toBeNull();
   });
 });
@@ -83,7 +85,7 @@ it("a monitor with website reads only the sites", async () => {
   t.apify.datasets["ds-run1"] = [site(["product/a"], pricing({ Pro: "$50" }))];
   const r = await t.call("watch_accounts", { monitor: "w", accounts: [{ domain: "acme.test" }], signals: ["website"] });
   expect(t.apify.started).toHaveLength(1);
-  expect(t.apify.started[0].input).toMatchObject({ includeSiteWatch: true, includeTechStack: false, platforms: [] });
+  expect(t.apify.started[0].input).toMatchObject({ includeSiteWatch: true, includeTechStack: false, platforms: [], proxyConfiguration: { useApifyProxy: true, apifyProxyCountry: "US" } });
   expect(r.body.result).toMatchObject({ baselined: 1, signals: 0 });
   expect((await t.call("account_timeline", { monitor: "w", domain: "acme.test" })).body.website).toMatchObject({ pages: 1, pricing: { prices: ["$50"] }, team_page: null });
 });

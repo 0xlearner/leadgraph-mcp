@@ -146,7 +146,11 @@ export function compareSite(domain: string, row: PresenceRow | undefined, prev: 
   const p = seen.pricing;
   const now: Prices | undefined = p?.status === "ok" && p.prices.length ? { url: p.url, prices: p.prices, plans: p.plans } : undefined;
   if (!now || !was?.pricing) state.pricing = now ?? was?.pricing;
-  else if (currencies(now) !== currencies(was.pricing)) state.pricing = was.pricing; // another country's prices
+  else if (currencies(now) !== currencies(was.pricing)) {
+    // another country's prices: no news, but twice in a row they're what to compare with from here on
+    if (was.pricing_next && currencies(was.pricing_next) === currencies(now)) state.pricing = now;
+    else [state.pricing, state.pricing_next] = [was.pricing, now];
+  }
   else {
     const diff = comparePrices(was.pricing, now);
     if (!diff) state.pricing = now;

@@ -74,7 +74,8 @@ export function monitorSpecs(c: Pick<Config, "accounts" | "signals" | "roles" | 
     specs.push({ actor: "linkedin", input: linkedinInput(li), memoryMb: linkedinMemory(li), role: "linkedin", events: linkedinEvents(li) });
   }
   if (want.has("company") || want.has("leadership") || want.has("tech") || want.has("website")) {
-    const input = { ...presenceInput(c.accounts.map((a) => ({ id: a.domain, website: `https://${a.domain}` })), { platforms: [], personalEmails: false, facebookCadence: false }), readContactPage: false, includeTechStack: want.has("tech"), includeSiteWatch: want.has("website") };
+    // many sites show prices by the visitor's country: always ask from the same one
+    const input = { ...presenceInput(c.accounts.map((a) => ({ id: a.domain, website: `https://${a.domain}` })), { platforms: [], personalEmails: false, facebookCadence: false }), readContactPage: false, includeTechStack: want.has("tech"), includeSiteWatch: want.has("website"), ...(want.has("website") ? { proxyConfiguration: { useApifyProxy: true, apifyProxyCountry: "US" } } : {}) };
     specs.push({ actor: "presence", input, memoryMb: 512, role: "websites", events: presenceEvents(n, 0) });
   }
   if (want.has("employer")) {
