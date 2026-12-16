@@ -146,3 +146,38 @@ export function mentionedIn(m: Matcher, text: string, skip: Set<string>): Match[
   }
   return out;
 }
+
+const plain = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/['’]/g, "").replace(/&/g, " and ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/**
+ * Before anyone is told "none named you": is the name there in a shorter or
+ * differently written form ("Home Quality Solutions" for "Home Quality
+ * Solutions Roofing", "Acme & Sons" for "Acme and Sons")? Written as a name
+ * (capitals), it makes the business unclear, not named.
+ */
+export function maybeIn(m: Matcher, text: string, skip: Set<string>): Known[] {
+  const said = ` ${plain(text)} `;
+  const low = said.toLowerCase();
+  const asName = (words: string[]): boolean => {
+    const want = ` ${words.join(" ")} `;
+    for (let at = low.indexOf(want); at >= 0; at = low.indexOf(want, at + 1)) {
+      if (said.slice(at + 1, at + want.length - 1).split(" ").every((w) => FILLER.has(w.toLowerCase()) || !/^\p{Ll}/u.test(w))) return true;
+    }
+    return false;
+  };
+  return m.known.filter((k) => {
+    if (skip.has(k.lead.id)) return false;
+    const words = plain(coreName(k.lead.name)).toLowerCase().split(" ").filter(Boolean);
+    while (words.length > 1 && (words.at(-1) === "and" || /^(?:llc|inc|co|company|corp)$/.test(words.at(-1)!))) words.pop();
+    for (let n = words.length; n >= 1; n--) {
+      const part = words.slice(0, n);
+      if (part.at(-1) === "and") continue;
+      const last = words[n]; // the word just dropped has to be one that says little
+      if (n < words.length && last !== "and" && k.own.has(last)) return false;
+      if (n === 1 && !(k.own.has(part[0]) && part[0].length >= 4)) return false;
+      if (n >= 2 && !part.some((w) => k.own.has(w)) && n < 3) return false; // "Metal Roofing"
+      if (asName(part)) return true;
+    }
+    return false;
+  });
+}

@@ -23,6 +23,7 @@ Data comes from three actors on Apify, run on **your** Apify account (you pay pe
 | **A B2B sales team** | "Dental practices near Houston and who runs them, with a business email" | `b2b_sales` |
 | **Medical billing / coding** | "Independent family practices in Houston (no hospital groups) and who runs them" | `b2b_sales` |
 | **Reputation management** | "From my placegraph territory job: businesses trailing their competitors, with their owners" | `reputation` |
+| **AI visibility (AEO)** | "Roofers in Dallas that ChatGPT doesn't recommend though they're as good as the ones it does, with who to contact" | `aeo_agency` |
 | **CRM / RevOps** | "Add social accounts and decision-makers to these 80 accounts" (your rows) | any |
 
 **[Worked examples](examples/README.md)**: one per use case, run from a plain prompt in Claude Code, with the tools it picked, its answer and the Apify cost ($0.04 to $0.66 each, six use cases). **[n8n workflows](examples/n8n/README.md)**: weekly account signals and a monthly CRM freshness check, ready to import.
@@ -127,7 +128,9 @@ Same-name profiles in other cities are dropped. `decision_maker` is `yes` for ow
 
 `check_ai_visibility` counts a business as **named** only when the name fits and so does the place: its address, phone, own website, or exact Google rating and review count (`certain`), or a distinctive name that only one business on the list has (`probable`). Another branch of a chain or a generic name is `unclear`, never named and never left out. Google's sponsored block doesn't count. Checked by hand on two December 2026 runs of 100 businesses each: 41 of 41 named businesses right (19 Austin dentists, 22 Dallas roofers), after fixing one wrong match the Dallas run had shown.
 
-Most businesses are left out of AI answers, so that alone says little. `strong_but_left_out` lists those rated and reviewed at least like the typical named one. Answers change from day to day: quote the count and the date ("named in 0 of 19 answers on December 16"), never "you're not in ChatGPT".
+Most businesses are left out of AI answers, so that alone says little. `strong_but_left_out` lists those rated and reviewed at least like the typical named one. Answers change from day to day: quote the count and the date ("named in 0 of 19 answers on December 16"), never "you're not in ChatGPT". `pitch_line` does that for each business, and stays empty when a match is unclear or fewer than 8 answers named anyone.
+
+To pay for contacts only where there's a case: `check_ai_visibility` → `check_presence(pick: ai_left_out)` → `find_decision_makers` → `lead_sheet(focus: aeo_agency)`. Flags: `ai_left_out_but_strong`, `ai_names_a_weaker_competitor`, `ai_cites_but_does_not_name`, `ai_match_unclear`. Exports get `ai_*` columns, with the competitor named most, the sites the engines read, and a link to a saved answer.
 
 ## Scores
 
@@ -140,6 +143,7 @@ All 0-100, computed on the server from the row (change them in `src/score.ts`):
   - `web_agency`: 60 × website problem (no site or dead 1, blocks visitors 0.7, no public email 0.5) + 20 × phone + 20 × decision-maker tier;
   - `b2b_sales`: 50 × decision-maker tier (×1.2 for a decision-maker role, capped) + 30 × email + 20 × phone;
   - `reputation`: 60 × rating gap to Google's "people also search for" competitors (0.5 stars = full; without them, 4.7 − rating over 0.7) + 20 × email + 20 × decision-maker tier.
+  - `aeo_agency` (after `check_ai_visibility`): 60 × AI opportunity (left out = 1, named less than the most-named business = up to 0.5, unclear = 0; times its rating and reviews against the typical named business) + 20 × email + 20 × decision-maker tier. 0 without an opportunity.
 
 Flags explain the rest: `website_dead`, `no_public_email`, `instagram_inactive_90d`, `facebook_link_broken`, `no_tiktok_while_40pct_of_peers_have_one`, `no_decision_maker_found`, `rating_below_competitors`…
 

@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { answerText, namedIn, type AnswerRow } from "../src/aeo/answers.js";
-import { matcher, matchNamed, mentionedIn, streetKey } from "../src/aeo/match.js";
+import { matcher, matchNamed, maybeIn, mentionedIn, streetKey } from "../src/aeo/match.js";
+import { aiRows, leftOutFirst } from "../src/aeo/pitch.js";
 import { buildPrompts, countryOf, densestZips } from "../src/aeo/prompts.js";
 import { strongLeftOut, visibility, wilson } from "../src/aeo/visibility.js";
 import { fromPlaces, type Lead } from "../src/leads.js";
+import { toCsv } from "../src/export.js";
+import { buildSheet } from "../src/score.js";
 import { connect } from "./helpers.js";
 
 // Made-up businesses in the shapes the engines use.
@@ -133,6 +136,47 @@ describe("visibility", () => {
   });
 });
 
+describe("who to pitch", () => {
+  const rows = [1, 2, 3, 4].flatMap((run) => [row("chatgpt", CHAT, [], { run, evidence: { urls: { html: `https://shots.test/${run}` } } }), row("google-ai-mode", CARDS, [], { run })]);
+  const report = visibility(leads, rows, "roofer", "Springfield, TX");
+  const ai = aiRows(leads, report, { prompts: ["best roofer in Springfield, TX", "top rated roofer Springfield TX"], runs: 4 });
+
+  it("ranks by how unfair it is, and names a weaker competitor", () => {
+    expect(leftOutFirst(leads, ai).map((l) => l.id)).toEqual(["strong", "generic", "suite", "weak"]);
+    expect(ai.get("strong")).toMatchObject({ status: "left_out", opportunity: 1, flags: ["ai_left_out_but_strong", "ai_names_a_weaker_competitor"], weaker_competitor: { name: "Acme Roofing LLC", reviews: 412 } });
+    expect(ai.get("globex2")).toMatchObject({ status: "unclear", opportunity: 0, pitch_line: null, flags: ["ai_match_unclear"] });
+    const sheet = buildSheet(leads, null, null, "aeo_agency", ai);
+    expect(sheet.find((r) => r.id === "strong")!.lead_score).toBe(60);
+    expect(sheet.find((r) => r.id === "globex2")!.lead_score).toBe(0);
+  });
+
+  it("the pitch says counts, engines and the date", () => {
+    expect(ai.get("strong")!.pitch_line).toBe(
+      'On December 16, 2026 we asked ChatGPT and Google AI Mode 2 questions like "best roofer in Springfield, TX", 4 times each. Of the 8 answers that named businesses, none named Initech Roofing; 4 named Acme Roofing (4.9 stars from 412 Google reviews; Initech Roofing has 5.0 stars from 900).',
+    );
+    expect(ai.get("strong")!.evidence).toBe("https://shots.test/1"); // the answer that names the competitor
+  });
+
+  it("too few answers: no status, no pitch", () => {
+    const few = aiRows(leads, visibility(leads, rows.slice(0, 2), "roofer", "Springfield, TX"), {});
+    expect(few.get("strong")).toMatchObject({ status: "unknown", opportunity: 0, pitch_line: null, flags: [] });
+    expect(few.get("acme")).toMatchObject({ status: "named", pitch_line: null });
+  });
+
+  it("a shorter form of the name makes it unclear, never left out", () => {
+    const m = matcher(fromPlaces([place("h", "Home Quality Solutions Roofing", "1 A St"), place("e", "Vandelay Roofing & Siding", "2 A St"), place("t", "Metal Roofing Springfield", "3 A St")] as any), "roofer", "Springfield, TX");
+    const said = (t: string) => maybeIn(m, t, new Set()).map((k) => k.lead.id);
+    expect(said("A+ firms like Home Quality Solutions, Vandelay Roofing and others")).toEqual(["h", "e"]);
+    expect(said("for home quality solutions, ask about metal roofing")).toEqual([]);
+  });
+
+  it("export: AI columns only after the check", () => {
+    const head = (a: any) => toCsv(buildSheet(leads, null, null, "aeo_agency", a)).split("\n")[0];
+    expect(head(ai)).toContain("ai_status,ai_named_in,ai_answers");
+    expect(head(null)).not.toContain("ai_");
+  });
+});
+
 describe("questions", () => {
   it("five, two of them about the busiest ZIPs or the given areas", () => {
     expect(densestZips(leads, 2)).toEqual(["70001"]);
@@ -166,6 +210,20 @@ describe("check_ai_visibility", () => {
     expect(p.error).toBe(false);
     expect((await t.call("find_decision_makers", { job_id: p.body.job_id })).error).toBe(false);
     expect((await t.call("check_ai_visibility", { job_id: p.body.job_id })).body.error).toMatch(/already/);
+  });
+
+  it("pick ai_left_out and focus aeo_agency need the check first", async () => {
+    const b = await t.call("find_businesses", { query: "dentist", location: "Austin, TX" });
+    expect((await t.call("check_presence", { job_id: b.body.job_id, pick: "ai_left_out" })).body.error).toMatch(/check_ai_visibility/);
+    expect((await t.call("lead_sheet", { job_id: b.body.job_id, focus: "aeo_agency" })).body.error).toMatch(/check_ai_visibility/);
+    const card = (run: number) => ({ ...row("google-ai-mode", CARDS), run });
+    t.apify.datasets["ds-run2"] = [1, 2, 3, 4, 5, 6, 7, 8].map(card);
+    const v = await t.call("check_ai_visibility", { job_id: b.body.job_id });
+    const p = await t.call("check_presence", { job_id: v.body.job_id, pick: "ai_left_out", n: 3 });
+    expect(t.apify.started[2].input.businesses).toHaveLength(3);
+    const s = await t.call("lead_sheet", { job_id: p.body.job_id, focus: "aeo_agency" });
+    expect(s.body.rows).toHaveLength(3);
+    expect(s.body.rows[0].ai).toMatchObject({ status: "left_out", named_in: "0 of 8" });
   });
 
   it("imported rows need the trade and place; the cost cap holds", async () => {

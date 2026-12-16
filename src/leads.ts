@@ -119,7 +119,7 @@ export function fromImported(rows: ImportedRow[]): Lead[] {
   return out;
 }
 
-export type LeadPick = "first" | "lowest_rated" | "most_reviewed" | "fewest_reviews";
+export type LeadPick = "ai_left_out" | "first" | "lowest_rated" | "most_reviewed" | "fewest_reviews";
 
 /** The leads a step works on: with a website (presence needs one), in the categories, picked. */
 export function pickLeads(
@@ -145,6 +145,7 @@ export function pickLeads(
     case "fewest_reviews":
       pool = pool.filter((l) => (l.review_count ?? 0) >= min).sort((a, b) => (a.review_count ?? 0) - (b.review_count ?? 0));
       break;
+    case "ai_left_out": // the caller orders them (aeo/pitch.ts)
     case "first":
       break;
   }

@@ -2,7 +2,7 @@
 
 import type { Lead } from "../leads.js";
 import { answerText, hostOf, namedIn, type AnswerRow, type Named } from "./answers.js";
-import { matcher, matchNamed, mentionedIn, normName, streetKey, type Tier } from "./match.js";
+import { matcher, matchNamed, maybeIn, mentionedIn, normName, streetKey, type Tier } from "./match.js";
 
 /** 95% Wilson interval of k in n. */
 export function wilson(k: number, n: number): [number, number] {
@@ -34,6 +34,8 @@ export interface Winner {
   rating: number | null;
   reviews: number | null;
   engines: string[];
+  tier: Tier | null; // how sure the match is; null: not on the list, the name is the answer's own
+  evidence: string | null; // a saved answer that names it
 }
 
 export interface Report {
@@ -48,6 +50,8 @@ export interface Report {
   asked_at: string | null;
 }
 
+const shotOf = (row: AnswerRow): string | null => row.evidence?.urls?.image ?? row.evidence?.urls?.html ?? null;
+
 /** The same business in two entries of the answers. */
 function sameNamed(a: Named, b: Named): boolean {
   const sa = streetKey(a.address);
@@ -61,7 +65,7 @@ export function visibility(leads: Lead[], rows: AnswerRow[], niche: string, plac
   const m = matcher(leads, niche, place);
   const businesses = new Map<string, Visibility>(leads.map((l) => [l.id, { status: "left_out", named_in: 0, answers: 0, ci95: [0, 1], engines: {}, tier: null, cited_in: 0, evidence: [] }]));
   const byEngine: Report["by_engine"] = {};
-  const winners: { entry: Named; id: string | null; n: number; engines: Set<string>; name: string }[] = [];
+  const winners: { entry: Named; id: string | null; n: number; engines: Set<string>; name: string; tier: Tier | null; evidence: string | null }[] = [];
   const sources = new Map<string, { answers: number; cited: number; example: string; title: string | null }>();
   const winnerHosts = new Set<string>();
   const leadSites = new Set(leads.map((l) => l.domain).filter(Boolean) as string[]);
@@ -101,6 +105,7 @@ export function visibility(leads: Lead[], rows: AnswerRow[], niche: string, plac
       better(f.known.lead.id, f.tier);
       if (f.tier !== "unclear") here.push({ entry: { name: f.known.lead.name, address: null, phone: null, rating: null, reviews: null, hosts: [] }, id: f.known.lead.id });
     }
+    for (const k of maybeIn(m, answerText(row), new Set(tiers.keys()))) better(k.lead.id, "unclear");
     if (!here.length) {
       without++;
       continue;
@@ -117,17 +122,20 @@ export function visibility(leads: Lead[], rows: AnswerRow[], niche: string, plac
       v.named_in++;
       (v.engines[row.engine] ??= { named: 0, answers: 0 }).named++;
       if (v.tier !== "certain") v.tier = t;
-      const shot = row.evidence?.urls?.image ?? row.evidence?.urls?.html;
+      const shot = shotOf(row);
       if (shot && v.evidence.length < 3) v.evidence.push(shot);
     }
     for (const h of here) {
+      const tier = h.id ? (tiers.get(h.id) ?? null) : null;
       const w = winners.find((x) => (h.id || x.id ? x.id === h.id : sameNamed(x.entry, h.entry)));
       for (const x of h.entry.hosts) winnerHosts.add(x);
       if (w) {
         w.n++;
         w.engines.add(row.engine);
+        if (tier === "certain") w.tier = tier;
+        w.evidence ??= shotOf(row);
         for (const k of ["address", "phone", "rating", "reviews"] as const) (w.entry as any)[k] ??= h.entry[k];
-      } else winners.push({ entry: { ...h.entry }, id: h.id, n: 1, engines: new Set([row.engine]), name: h.id ? byId.get(h.id)!.name : h.entry.name });
+      } else winners.push({ entry: { ...h.entry }, id: h.id, n: 1, engines: new Set([row.engine]), name: h.id ? byId.get(h.id)!.name : h.entry.name, tier, evidence: shotOf(row) });
     }
     const seen = new Map<string, boolean>();
     for (const s of row.answer.sources ?? []) {
@@ -167,7 +175,7 @@ export function visibility(leads: Lead[], rows: AnswerRow[], niche: string, plac
       .sort((a, b) => b.n - a.n || (b.entry.reviews ?? 0) - (a.entry.reviews ?? 0))
       .map((w) => {
         const l = w.id ? byId.get(w.id)! : null;
-        return { name: w.name, named_in: w.n, id: w.id, rating: l?.rating ?? w.entry.rating, reviews: l?.review_count ?? w.entry.reviews, engines: [...w.engines] };
+        return { name: w.name, named_in: w.n, id: w.id, rating: l?.rating ?? w.entry.rating, reviews: l?.review_count ?? w.entry.reviews, engines: [...w.engines], tier: w.tier, evidence: w.evidence };
       }),
     sources: [...sources.entries()].filter(([site]) => !ownSite(site)).map(([site, s]) => ({ site, ...s })).sort((a, b) => b.answers - a.answers || b.cited - a.cited),
     asked_at: rows.map((r) => r.answer?.asked_at).filter(Boolean).sort()[0] ?? null,

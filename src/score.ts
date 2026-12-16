@@ -4,11 +4,12 @@
  * the evidence for every part is in the row.
  */
 
+import type { AiRow } from "./aeo/pitch.js";
 import type { Lead } from "./leads.js";
 import type { Person, PresenceAccount, PresenceRow, Resolved } from "./people.js";
 
-export type Focus = "social_agency" | "web_agency" | "b2b_sales" | "reputation";
-export const FOCUSES: Focus[] = ["social_agency", "web_agency", "b2b_sales", "reputation"];
+export type Focus = "social_agency" | "web_agency" | "b2b_sales" | "reputation" | "aeo_agency";
+export const FOCUSES: Focus[] = ["social_agency", "web_agency", "b2b_sales", "reputation", "aeo_agency"];
 
 const USABLE = new Set(["mutual", "website"]); // accounts that are the business's own
 const DEAD = new Set(["not_found", "server_error", "dns_failed", "tls_broken", "timeout", "unreachable", "parked"]);
@@ -36,6 +37,8 @@ export interface SheetRow {
   flags: string[];
   checked: { presence: boolean; people: boolean };
   rating_gap?: number | null;
+  /** after check_ai_visibility */
+  ai?: AiRow;
 }
 
 /** Share of businesses in the batch that have a usable account on each platform. */
@@ -87,6 +90,9 @@ export function contactability(emails: SheetRow["emails"], phone: string | null,
  * - b2b_sales: 50 x decision-maker tier (x1.2 when a decision-maker role, capped) + 30 x email + 20 x phone.
  * - reputation: 60 x rating gap to competitors (0.5 stars = full; without competitors,
  *   4.7 minus own rating over 0.7) + 20 x email + 20 x decision-maker tier.
+ * - aeo_agency: 60 x AI opportunity (left out 1, named less than the most named up to 0.5,
+ *   unclear 0; times its rating and reviews against the typical named business)
+ *   + 20 x email + 20 x decision-maker tier; 0 without an opportunity.
  */
 export function leadScore(focus: Focus, r: Omit<SheetRow, "lead_score">): number {
   const dm = r.decision_maker ? TIER_VALUE[r.decision_maker.tier] : 0;
@@ -116,6 +122,11 @@ export function leadScore(focus: Focus, r: Omit<SheetRow, "lead_score">): number
       s = 60 * part + 20 * email + 20 * dm;
       break;
     }
+    case "aeo_agency": {
+      const part = r.ai?.opportunity ?? 0;
+      s = part ? 60 * part + 20 * email + 20 * dm : 0;
+      break;
+    }
   }
   return Math.round(Math.max(0, Math.min(100, s)));
 }
@@ -139,6 +150,7 @@ export function buildSheet(
   presence: Map<string, PresenceRow> | null,
   resolved: Resolved | null,
   focus: Focus,
+  ai: Map<string, AiRow> | null = null,
 ): SheetRow[] {
   const use = presence ? peerUse([...presence.values()]) : {};
   return leads.map((lead) => {
@@ -164,6 +176,8 @@ export function buildSheet(
     for (const [platform, share] of Object.entries(use)) {
       if (p && share >= 0.3 && !accounts[platform]) flags.push(`no_${platform}_while_${Math.round(share * 100)}pct_of_peers_have_one`);
     }
+    const a = ai?.get(lead.id);
+    if (a) flags.push(...a.flags);
     const base: Omit<SheetRow, "lead_score"> = {
       id: lead.id,
       name: lead.name,
@@ -186,6 +200,7 @@ export function buildSheet(
       flags,
       checked: { presence: !!p, people: !!resolved },
       ...(lead.rating_gap !== undefined ? { rating_gap: lead.rating_gap } : {}),
+      ...(a ? { ai: a } : {}),
     };
     return { ...base, lead_score: leadScore(focus, base) };
   });
