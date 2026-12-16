@@ -48,7 +48,7 @@ const KEEP_RUNS = 60;
 const q = (s: string) => `"${s.replace(/"/g, "")}"`;
 
 /** The runs of one check. */
-export function monitorSpecs(c: Pick<Config, "accounts" | "signals" | "roles" | "country">, last: Map<string, Snapshot>): RunSpec[] {
+export function monitorSpecs(c: Pick<Config, "accounts" | "signals" | "roles" | "country">, last: Map<string, Snapshot>, now = Date.now()): RunSpec[] {
   const want = new Set(c.signals);
   const specs: RunSpec[] = [];
   const n = c.accounts.length;
@@ -73,9 +73,15 @@ export function monitorSpecs(c: Pick<Config, "accounts" | "signals" | "roles" | 
     };
     specs.push({ actor: "linkedin", input: linkedinInput(li), memoryMb: linkedinMemory(li), role: "linkedin", events: linkedinEvents(li) });
   }
-  if (want.has("company") || want.has("leadership") || want.has("tech") || want.has("website")) {
+  if (want.has("company") || want.has("leadership") || want.has("tech") || want.has("website") || want.has("news")) {
     // many sites show prices by the visitor's country: always ask from the same one
-    const input = { ...presenceInput(c.accounts.map((a) => ({ id: a.domain, website: `https://${a.domain}` })), { platforms: [], personalEmails: false, facebookCadence: false }), readContactPage: false, includeTechStack: want.has("tech"), includeSiteWatch: want.has("website"), ...(want.has("website") ? { proxyConfiguration: { useApifyProxy: true, apifyProxyCountry: "US" } } : {}) };
+    const input = { ...presenceInput(c.accounts.map((a) => ({ id: a.domain, website: `https://${a.domain}`, ...(want.has("news") ? { name: a.name } : {}) })), { platforms: [], personalEmails: false, facebookCadence: false }), readContactPage: false, includeTechStack: want.has("tech"), includeSiteWatch: want.has("website"), ...(want.has("website") ? { proxyConfiguration: { useApifyProxy: true, apifyProxyCountry: "US" } } : {}) };
+    if (want.has("news")) {
+      // back to the last check that read news, with a day to spare; a baseline learns the last month's events
+      const reads = c.accounts.map((a) => last.get(a.domain)?.read.news);
+      const oldest = reads.every(Boolean) ? Math.min(...reads.map((r) => Date.parse(r!))) : 0;
+      Object.assign(input, { includeNews: true, newsDays: Math.max(3, Math.min(30, Math.ceil((now - oldest) / 86_400_000) + 2)) });
+    }
     specs.push({ actor: "presence", input, memoryMb: 512, role: "websites", events: presenceEvents(n, 0) });
   }
   if (want.has("employer")) {
@@ -130,7 +136,7 @@ export function registerMonitor(server: McpServer, kit: Kit): { summarize: (job:
     const [indeed, linkedin, sites, glassdoor, prev] = await Promise.all([
       rowsOf<IndeedRow>("hiring", config.keywords.length ? [...INDEED_FIELDS, "description"] : INDEED_FIELDS),
       rowsOf<LinkedInRow>("linkedin", [...LINKEDIN_FIELDS, "employees", "followers", "scrapedAt"]),
-      rowsOf<PresenceRow>("websites", ["businessId", "website", "people", "linkedin", "techStack", "siteWatch"]),
+      rowsOf<PresenceRow>("websites", ["businessId", "website", "people", "linkedin", "techStack", "siteWatch", "news"]),
       rowsOf<GlassdoorRow>("employer"),
       lastRecord(st, config),
     ]);
@@ -199,7 +205,7 @@ export function registerMonitor(server: McpServer, kit: Kit): { summarize: (job:
     {
       title: "Watch accounts",
       description:
-        "Create an account monitor, or run its next check (call it with just the monitor's name, about weekly). For each company domain: new job postings, hiring surges and open leadership roles (Indeed), headcount band, followers and leadership changes (LinkedIn), and optionally technologies added to or removed from the website, its new pages, prices and team page, and rating, CEO and layoff mentions (Glassdoor). The first check is a baseline. Snapshots are kept in a key-value store on your own Apify account. Starts actor runs; returns a job_id.",
+        "Create an account monitor, or run its next check (call it with just the monitor's name, about weekly). For each company domain: new job postings, hiring surges and open leadership roles (Indeed), headcount band, followers and leadership changes (LinkedIn), and optionally technologies added to or removed from the website, its new pages, prices and team page, news (funding, acquisitions, executive hires, layoffs), and rating, CEO and layoff mentions (Glassdoor). The first check is a baseline. Snapshots are kept in a key-value store on your own Apify account. Starts actor runs; returns a job_id.",
       inputSchema: {
         monitor: z.string().regex(/^[a-z0-9][a-z0-9-]{0,40}$/).describe("The monitor's name: lower-case letters, digits, dashes."),
         accounts: z
@@ -208,7 +214,7 @@ export function registerMonitor(server: McpServer, kit: Kit): { summarize: (job:
           .max(200)
           .optional()
           .describe("Companies to watch. Needed the first time; later it replaces the list (accounts that stay keep their history)."),
-        signals: z.array(z.enum(SOURCES)).optional().describe("Default hiring, company, leadership. tech: what the website runs on (marketing automation, chat, analytics, shop, payments...), at no extra charge next to company or leadership. website: new product, solution, comparison and other pages, price changes, names on the team page; also at no extra charge. employer (Glassdoor) adds about $0.03 a check plus $0.013 an account, and a few minutes."),
+        signals: z.array(z.enum(SOURCES)).optional().describe("Default hiring, company, leadership. tech: what the website runs on (marketing automation, chat, analytics, shop, payments...), at no extra charge next to company or leadership. website: new product, solution, comparison and other pages, price changes, names on the team page; also at no extra charge. news: funding, acquisitions, IPO plans, layoffs, executive hires, new offices and launches, from Google News headlines (give each account its name as the press writes it); also at no extra charge. employer (Glassdoor) adds about $0.03 a check plus $0.013 an account, and a few minutes."),
         roles_of_interest: z.array(z.string()).max(8).optional().describe("Leadership roles to watch, e.g. 'VP Sales', 'Head of RevOps'. Default: any VP, chief, head or director."),
         job_keywords: z.array(z.string()).max(20).optional().describe("Report postings that mention these, e.g. 'Salesforce admin'."),
         technologies: z.array(z.string()).max(30).optional().describe("With tech: products you sell against or alongside, e.g. 'Intercom', 'Marketo'. One appearing or disappearing is then a high signal."),
@@ -269,7 +275,7 @@ export function registerMonitor(server: McpServer, kit: Kit): { summarize: (job:
         monitor: z.string(),
         checks: z.number().int().min(1).max(8).optional().describe("How many of the latest checks to cover (default 1)."),
         min_strength: z.enum(["low", "med", "high"]).optional(),
-        type: z.string().optional().describe("Only this signal, e.g. leader_left, leadership_opening, hiring_surge, job_keyword, headcount_band, tech_added, tech_removed, page_added, pricing_changed, team_page_added, layoffs_mentioned."),
+        type: z.string().optional().describe("Only this signal, e.g. leader_left, leadership_opening, hiring_surge, job_keyword, headcount_band, tech_added, tech_removed, page_added, pricing_changed, team_page_added, news_funding, news_acquisition, news_acquired, news_leadership, news_layoffs, layoffs_mentioned."),
         domain: z.string().optional(),
         format: z.enum(["json", "csv"]).optional().describe("csv: one line per signal, for Clay, n8n or a sheet. Default json."),
         limit: z.number().int().min(1).max(500).optional().describe("Default 50."),
@@ -303,7 +309,7 @@ export function registerMonitor(server: McpServer, kit: Kit): { summarize: (job:
     "account_timeline",
     {
       title: "Account timeline",
-      description: "One watched company: where it stands now (open jobs by function, headcount, known leaders, tech stack, prices, team page, Glassdoor figures) and every signal so far, newest first. Free.",
+      description: "One watched company: where it stands now (open jobs by function, headcount, known leaders, tech stack, prices, team page, news events, Glassdoor figures) and every signal so far, newest first. Free.",
       inputSchema: { monitor: z.string(), domain: z.string() },
       annotations: { title: "Account timeline", ...kit.hints.run, openWorldHint: true },
     },
@@ -327,6 +333,7 @@ export function registerMonitor(server: McpServer, kit: Kit): { summarize: (job:
           leaders: now.leaders ?? null,
           tech_stack: now.tech ? Object.fromEntries([...new Set(now.tech.items.map((t) => t.category))].sort().map((c) => [c, now.tech!.items.filter((t) => t.category === c && !t.missing_since).map((t) => t.name)]).filter(([, n]) => n.length)) : null,
           website: now.site ? { pages: now.site.pages.filter((p) => !p.gone && !p.missing_since).length, pricing: now.site.pricing ?? null, team_page: now.site.team ? { url: now.site.team.url, people: now.site.team.people.filter((p) => !p.missing_since).map(({ name, role }) => ({ name, role })) } : null } : null,
+          news: now.news?.events.map(({ words: _, ...e }) => e).reverse() ?? null,
           employer: now.employer ?? null,
           signals: snaps.flatMap((s) => s.signals).reverse(),
           checks: snaps.map((s) => ({ at: s.at, jobs: s.jobs?.length ?? null, employees: s.company?.employees ?? null, followers: s.company?.followers ?? null, rating: s.employer?.rating ?? null })),
