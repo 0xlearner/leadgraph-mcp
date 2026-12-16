@@ -12,6 +12,7 @@ export const ACTORS = {
   linkedin: "nextgensda~linkedin-scraper",
   indeed: "nextgensda~indeed-jobs",
   glassdoor: "nextgensda~glassdoor-scraper",
+  answers: "nextgensda~citescope-worker",
 } as const;
 
 export type ActorKey = keyof typeof ACTORS;
@@ -44,6 +45,11 @@ export const FALLBACK_PRICES: Record<ActorKey, Record<string, number>> = {
     "browser-start": 0.03, // once per run that reads company data
     company: 0.003,
     review: 0.001,
+  },
+  answers: {
+    "answer-chatgpt": 0.015,
+    "answer-google-ai-mode": 0.02,
+    "answer-google-ai-overview": 0.015,
   },
 };
 
@@ -116,6 +122,24 @@ export function mapsEvents(s: MapsSearch, memoryMb: number): EventCounts {
     place_scraped: s.maxPlaces,
     ...(s.grid ? { grid_cell_searched: s.grid.maxCells } : {}),
   };
+}
+
+export interface AnswersPlan {
+  prompts: string[];
+  engines: string[];
+  runs: number;
+  country: string;
+}
+
+/** One task per prompt, engine and run; a failed answer isn't charged. Screenshots are free. */
+export function answersInput(p: AnswersPlan): Record<string, unknown> {
+  const tasks = [];
+  for (let run = 1; run <= p.runs; run++) for (const engine of p.engines) for (const prompt of p.prompts) tasks.push({ prompt, engine, country: p.country, hl: "en", run });
+  return { tasks, evidence: true };
+}
+
+export function answersEvents(p: Pick<AnswersPlan, "engines" | "runs"> & { prompts: number }): EventCounts {
+  return Object.fromEntries(p.engines.map((e) => [`answer-${e}`, p.prompts * p.runs]));
 }
 
 export interface PresenceBusiness {

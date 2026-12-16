@@ -179,7 +179,7 @@ export function personNamed(name: string): string | null {
 }
 
 /** Name words that identify a business (generic trade words dropped). */
-const GENERIC = new Set([
+export const GENERIC = new Set([
   "dental", "dentistry", "dentist", "dentists", "family", "smile", "smiles", "care", "center", "centre",
   "group", "associates", "studio", "office", "offices", "orthodontics", "pediatric", "cosmetic", "general",
   "implant", "implants", "clinic", "practice", "oral", "surgery", "dr", "law", "firm", "attorneys",
