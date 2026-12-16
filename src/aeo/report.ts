@@ -45,7 +45,7 @@ export function summarizeAi(leads: Lead[], r: Report, params: Record<string, unk
       "named needs the name and the place to agree (address, phone, own website or exact Google rating and reviews), or a distinctive name only one business here has (match: probable)",
       "unclear: an answer names something that may be it, e.g. another branch or a generic name. Check it before saying anything about it",
       "ci95: the range the true share of answers is likely in. Answers change from day to day: always give the count and the date",
-      "strong_but_left_out: rated and reviewed at least like the typical named business here",
+      "strong_but_left_out: do this trade (by their Google categories), and are rated and reviewed at least like the typical named business here",
     ],
   };
 }

@@ -1,6 +1,7 @@
 /** Who to pitch AI visibility to: each business's standing, the competitor named instead, and one honest sentence. */
 
 import { coreName, type Lead } from "../leads.js";
+import { hostOf } from "./answers.js";
 import { normName } from "./match.js";
 import { MIN_ANSWERS } from "./report.js";
 import { strongLeftOut, type Report, type Visibility, type Winner } from "./visibility.js";
@@ -14,7 +15,9 @@ export interface AiRow {
   engines: string[]; // the ones that name it
   match: Visibility["tier"];
   cited_in: number;
-  /** 0-1: how much of a case there is (left out or rarely named, though as strong as the ones named) */
+  /** 1 does this trade, 0.9 very likely, 0.5 a sideline or can't tell, 0 another trade */
+  trade_fit: number;
+  /** 0-1: how much of a case there is (does this trade, left out or rarely named, though as strong as the ones named) */
   opportunity: number;
   top_competitor: { name: string; named_in: number; rating: number | null; reviews: number | null } | null;
   /** named at least twice, with a lower or equal rating and at least a fifth fewer reviews than this business */
@@ -49,6 +52,7 @@ export function aiRows(leads: Lead[], r: Report, params: Record<string, unknown>
   // a pitch names a competitor only when it's sure who that is
   const sure = r.winners.filter((w) => w.named_in >= 2 && (w.id === null || w.tier === "certain"));
   const sites = r.sources.filter((s) => s.answers >= 2).slice(0, 5).map((s) => s.site);
+  const on = day(r.asked_at);
   const top = r.winners[0]?.named_in ?? 0;
   const out = new Map<string, AiRow>();
   for (const l of leads) {
@@ -59,10 +63,12 @@ export function aiRows(leads: Lead[], r: Report, params: Record<string, unknown>
     const weaker = others.find((w) => w.rating !== null && w.reviews !== null && l.rating !== null && l.review_count !== null && w.rating <= l.rating && w.reviews <= 0.8 * l.review_count) ?? null;
     const status = enough || v.status === "named" ? v.status : "unknown";
     const gap = !enough || status === "unclear" ? 0 : status === "left_out" ? 1 : Math.max(0, 1 - v.named_in / Math.max(top, 1)) / 2;
+    const fit = r.fit.get(l.id) ?? 1;
     const s = strength(l, bar);
     const flags: string[] = [];
-    if (enough && status === "left_out") {
-      if (bar && l.rating !== null && s >= 1) flags.push("ai_left_out_but_strong");
+    if (fit === 0 && status !== "named") flags.push("ai_other_trade");
+    else if (enough && status === "left_out") {
+      if (bar && l.rating !== null && s >= 1 && fit >= 0.7) flags.push("ai_left_out_but_strong");
       if (weaker) flags.push("ai_names_a_weaker_competitor");
       if (v.cited_in) flags.push("ai_cites_but_does_not_name");
     }
@@ -75,13 +81,14 @@ export function aiRows(leads: Lead[], r: Report, params: Record<string, unknown>
       engines: Object.entries(v.engines).filter(([, c]) => c.named).map(([e]) => e),
       match: v.tier,
       cited_in: v.cited_in,
-      opportunity: Math.round(gap * s * 100) / 100,
+      trade_fit: fit,
+      opportunity: Math.round(gap * s * (v.named_in ? 1 : fit) * 100) / 100,
       top_competitor: best && { name: best.name, named_in: best.named_in, rating: best.rating, reviews: best.reviews },
       weaker_competitor: weaker && { name: weaker.name, named_in: weaker.named_in, rating: weaker.rating!, reviews: weaker.reviews! },
       sites_to_be_on: sites,
       evidence: v.evidence[0] ?? (status === "left_out" ? (weaker ?? best)?.evidence : null) ?? null,
       asked_at: r.asked_at,
-      pitch_line: enough && status !== "unclear" && status !== "unknown" ? pitchLine(l, v, r, params, weaker ?? best, weaker !== null) : null,
+      pitch_line: enough && status !== "unclear" && status !== "unknown" && (fit > 0 || v.named_in) ? pitchLine(l, v, r, params, weaker ?? best, weaker !== null, on) : null,
       flags,
     });
   }
@@ -89,11 +96,10 @@ export function aiRows(leads: Lead[], r: Report, params: Record<string, unknown>
 }
 
 /** Counts, date and engines only: never "you're not in ChatGPT". */
-function pitchLine(l: Lead, v: Visibility, r: Report, params: Record<string, unknown>, rival: Winner | null, weaker: boolean): string {
+function pitchLine(l: Lead, v: Visibility, r: Report, params: Record<string, unknown>, rival: Winner | null, weaker: boolean, on: string | null): string {
   const prompts = (params.prompts as string[]) ?? [];
   const runs = Number(params.runs ?? 1);
   const engines = list(Object.entries(r.by_engine).filter(([, c]) => c.answers).map(([e]) => ENGINE_NAMES[e] ?? e));
-  const on = day(r.asked_at);
   const asked = `${on ? `On ${on} we` : "We"} asked ${engines} ${prompts.length === 1 ? `"${prompts[0]}"` : `${prompts.length} questions like "${prompts[0]}"`}${runs > 1 ? `, ${runs === 2 ? "twice" : `${runs} times`} each` : ""}.`;
   const of = `Of the ${r.answers} answers that named businesses, `;
   const reviews = (w: { rating: number | null; reviews: number | null }) => `${w.rating!.toFixed(1)} stars from ${w.reviews!.toLocaleString("en-US")}`;
@@ -102,9 +108,16 @@ function pitchLine(l: Lead, v: Visibility, r: Report, params: Record<string, unk
   return `${asked} ${of}${you}${them ? `${v.named_in ? " and" : ";"} ${them}` : ""}.`;
 }
 
-/** Left out, the best case first: what `pick: ai_left_out` takes. */
+/** Left out of answers about their own trade, the best case first, one per company: what `pick: ai_left_out` takes. */
 export function leftOutFirst(leads: Lead[], rows: Map<string, AiRow>): Lead[] {
+  const seen = new Set<string>(); // two offices of one firm: same phone or same website host
   return leads
-    .filter((l) => rows.get(l.id)?.status === "left_out")
-    .sort((a, b) => rows.get(b.id)!.opportunity - rows.get(a.id)!.opportunity || (b.review_count ?? 0) - (a.review_count ?? 0));
+    .filter((l) => rows.get(l.id)?.status === "left_out" && rows.get(l.id)!.trade_fit > 0)
+    .sort((a, b) => rows.get(b.id)!.opportunity - rows.get(a.id)!.opportunity || (b.review_count ?? 0) - (a.review_count ?? 0))
+    .filter((l) => {
+      const keys = [l.phone?.replace(/\D/g, "").slice(-9), hostOf(l.website ?? "")].filter((k): k is string => !!k);
+      if (keys.some((k) => seen.has(k))) return false;
+      for (const k of keys) seen.add(k);
+      return true;
+    });
 }

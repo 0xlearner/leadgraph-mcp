@@ -4,6 +4,7 @@ import { answerText, namedIn, type AnswerRow } from "../src/aeo/answers.js";
 import { matcher, matchNamed, maybeIn, mentionedIn, streetKey } from "../src/aeo/match.js";
 import { aiRows, leftOutFirst } from "../src/aeo/pitch.js";
 import { buildPrompts, countryOf, densestZips } from "../src/aeo/prompts.js";
+import { tradeFit } from "../src/aeo/trade.js";
 import { strongLeftOut, visibility, wilson } from "../src/aeo/visibility.js";
 import { fromPlaces, type Lead } from "../src/leads.js";
 import { toCsv } from "../src/export.js";
@@ -170,6 +171,31 @@ describe("who to pitch", () => {
     expect(said("for home quality solutions, ask about metal roofing")).toEqual([]);
   });
 
+  it("people: initials, and a surname in a firm's name", () => {
+    const m = matcher(fromPlaces([place("k", "Kramer B. Newmark", "1 A St"), place("d", "Elaine Peterman", "2 A St"), place("o", "Jackie Chiles", "3 A St")] as any), "family lawyer", "Springfield, TX");
+    expect(maybeIn(m, "such as Kramer Newmark, and Pitt & Peterman for appeals", new Set()).map((k) => k.lead.id)).toEqual(["k", "d"]);
+  });
+
+  it("another trade is no case, and two offices of a firm are one", () => {
+    const law = (id: string, name: string, category: string, types: string[] = [], extra: object = {}) => place(id, name, `${id.length} B St`, { category, categories: types, ...extra });
+    const firms = fromPlaces([
+      law("fam", "Costanza Legal", "Family law attorney"),
+      law("side", "Vandelay Legal", "Criminal justice attorney", ["Family law attorney"], { phone: "555-010-0009" }),
+      law("side2", "Vandelay Legal South", "Criminal justice attorney", ["Family law attorney"], { phone: "555-010-0009" }),
+      law("crim", "Kruger Defense", "Criminal justice attorney"),
+      law("gen", "Pendant Associates", "Law firm"),
+    ] as any);
+    expect([...tradeFit(firms, "family lawyer", new Set()).values()]).toEqual([1, 0.5, 0.5, 0, 0]);
+    expect(tradeFit(firms, "divorce lawyer", new Set()).size).toBe(5);
+    const named = fromPlaces([law("n1", "N One", "Law firm", ["Family law attorney"]), law("n2", "N Two", "Law firm")] as any);
+    expect([...tradeFit([...named, ...firms], "family lawyer", new Set(["n1", "n2"])).values()]).toEqual([0.9, 0.5, 1, 0.5, 0.5, 0, 0.5]);
+    expect(tradeFit(leads, "roofer", new Set()).get("hooli")).toBe(1); // no categories to go by
+    const r = visibility(firms, rows, "family lawyer", "Springfield, TX");
+    const a = aiRows(firms, r, { prompts: ["best family lawyer"], runs: 1 });
+    expect(a.get("crim")).toMatchObject({ opportunity: 0, pitch_line: null, flags: ["ai_other_trade"] });
+    expect(leftOutFirst(firms, a).map((l) => l.id)).toEqual(["fam", "side"]);
+  });
+
   it("export: AI columns only after the check", () => {
     const head = (a: any) => toCsv(buildSheet(leads, null, null, "aeo_agency", a)).split("\n")[0];
     expect(head(ai)).toContain("ai_status,ai_named_in,ai_answers");
@@ -221,8 +247,11 @@ describe("check_ai_visibility", () => {
     const v = await t.call("check_ai_visibility", { job_id: b.body.job_id });
     const p = await t.call("check_presence", { job_id: v.body.job_id, pick: "ai_left_out", n: 3 });
     expect(t.apify.started[2].input.businesses).toHaveLength(3);
+    // the sheet has what the run checked
+    const picked = t.apify.started[2].input.businesses.map((x: any) => x.id);
+    t.apify.datasets["ds-run3"] = picked.slice(0, 2).map((businessId: string) => ({ businessId, website: { status: "ok" } }));
     const s = await t.call("lead_sheet", { job_id: p.body.job_id, focus: "aeo_agency" });
-    expect(s.body.rows).toHaveLength(3);
+    expect(s.body.rows.map((r: any) => r.id).sort()).toEqual(picked.slice(0, 2).sort());
     expect(s.body.rows[0].ai).toMatchObject({ status: "left_out", named_in: "0 of 8" });
   });
 

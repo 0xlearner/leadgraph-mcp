@@ -39,6 +39,8 @@ const digits = (p: string | null | undefined) => (p ?? "").replace(/\D/g, "").sl
 
 export interface Known {
   lead: Lead;
+  core: string;
+  said: string[]; // its words, as compared with plain(text)
   norm: string; // the core name
   full: string;
   words: Set<string>;
@@ -70,7 +72,7 @@ export function matcher(leads: Lead[], niche: string, place: string): Matcher {
   const known = leads.map((lead): Known => {
     const norm = normName(coreName(lead.name));
     const shared = !!lead.domain && sites.get(lead.domain)! > 1;
-    return { lead, norm, full: normName(lead.name), ...ownWords(coreName(lead.name)), street: streetKey(lead.address), phone: digits(lead.phone), domain: shared ? null : lead.domain, twin: names.get(norm)! > 1 || shared };
+    return { lead, core: coreName(lead.name), said: plain(coreName(lead.name)).toLowerCase().split(" ").filter(Boolean), norm, full: normName(lead.name), ...ownWords(coreName(lead.name)), street: streetKey(lead.address), phone: digits(lead.phone), domain: shared ? null : lead.domain, twin: names.get(norm)! > 1 || shared };
   });
   return { known, ownWords };
 }
@@ -125,7 +127,7 @@ export function mentionedIn(m: Matcher, text: string, skip: Set<string>): Match[
   const out: Match[] = [];
   for (const k of m.known) {
     if (skip.has(k.lead.id)) continue;
-    const name = coreName(k.lead.name);
+    const name = k.core;
     if (name.length < 4 || !k.words.size) continue;
     let at = low.indexOf(name.toLowerCase());
     let tier: Tier | null = null;
@@ -165,9 +167,17 @@ export function maybeIn(m: Matcher, text: string, skip: Set<string>): Known[] {
     }
     return false;
   };
+  const initials = (s: string) => s.replace(/(?<= )\p{L} /gu, ""); // "Kristi A. Reardon" is "Kristi Reardon"
+  const bare = initials(said);
+  const bareLow = bare.toLowerCase();
   return m.known.filter((k) => {
     if (skip.has(k.lead.id)) return false;
-    const words = plain(coreName(k.lead.name)).toLowerCase().split(" ").filter(Boolean);
+    const words = [...k.said];
+    if (!words.length || !(low.includes(` ${words[0]}`) || low.includes(` ${words.at(-1)}`))) return false; // quick: most aren't there
+    const short = words.filter((w) => w.length > 1);
+    if (short.length >= 2 && short.length < words.length && short.some((w) => k.own.has(w)) && bareLow.includes(` ${short.join(" ")} `)) return true;
+    // a person's listing: their surname in the name of a firm ("Beeks" in "Del Vecchio & Beeks")
+    if (short.length === 2 && short.every((w) => k.own.has(w)) && short[1].length >= 4 && asName([short[1]])) return true;
     while (words.length > 1 && (words.at(-1) === "and" || /^(?:llc|inc|co|company|corp)$/.test(words.at(-1)!))) words.pop();
     for (let n = words.length; n >= 1; n--) {
       const part = words.slice(0, n);

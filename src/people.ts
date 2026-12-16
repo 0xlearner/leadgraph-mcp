@@ -127,6 +127,13 @@ function quote(s: string): string {
   return `"${s.replace(/"/g, "")}"`;
 }
 
+/** Words of page headings that team pages pass off as people ("Bench Warrant", "Client Testimonials"): no paid search for those. */
+const NOT_A_NAME = new Set([
+  "client", "clients", "testimonials", "reviews", "magazine", "award", "awards", "county", "deputy", "state", "city", "court", "bench", "warrant", "felony", "forgery", "injury", "injuries",
+  "managing", "partner", "attorney", "attorneys", "lawyer", "lawyers", "first", "free", "contact", "our", "team", "meet", "about", "services", "practice", "areas", "office", "law", "firm",
+  "dental", "dentistry", "roofing", "insurance", "emergency", "customer", "service",
+]);
+
 export function planLinkedIn(
   leads: Lead[],
   presence: Map<string, PresenceRow>,
@@ -164,7 +171,9 @@ export function planLinkedIn(
     const team = [...(row?.people ?? [])].sort(
       (a, b) => Number(DECISION.test(b.role ?? "")) - Number(DECISION.test(a.role ?? "")),
     );
-    for (const p of team.slice(0, opts.seedsPerLead)) {
+    const place = new Set((lead.city ?? "").toLowerCase().split(/\s+/));
+    const named = team.filter((p) => !p.name.toLowerCase().split(/\s+/).some((w) => NOT_A_NAME.has(w) || place.has(w)));
+    for (const p of named.slice(0, opts.seedsPerLead)) {
       if (person && sameName(p.name, person)) continue;
       addQuery({ query: `${SITE} ${quote(p.name)}${city}`, kind: "team_page", seed: { name: p.name, role: p.role, credential: p.credential } }, lead.id);
     }

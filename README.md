@@ -126,11 +126,13 @@ Same-name profiles in other cities are dropped. `decision_maker` is `yes` for ow
 
 ### Which business an AI answer means
 
-`check_ai_visibility` counts a business as **named** only when the name fits and so does the place: its address, phone, own website, or exact Google rating and review count (`certain`), or a distinctive name that only one business on the list has (`probable`). Another branch of a chain or a generic name is `unclear`, never named and never left out. Google's sponsored block doesn't count. Checked by hand on two December 2026 runs of 100 businesses each: 41 of 41 named businesses right (19 Austin dentists, 22 Dallas roofers), after fixing one wrong match the Dallas run had shown.
+`check_ai_visibility` counts a business as **named** only when the name fits and so does the place: its address, phone, own website, or exact Google rating and review count (`certain`), or a distinctive name that only one business on the list has (`probable`). Another branch of a chain or a generic name is `unclear`, never named and never left out. Google's sponsored block doesn't count. Checked by hand on three December 2026 runs of 100 businesses each: Phoenix family lawyers, 21 of 21 named businesses right with the rules as they were; Dallas roofers, 22 of 23, then 22 of 22 after fixing that one; Austin dentists, on which the rules were written, 19 of 19.
 
 Most businesses are left out of AI answers, so that alone says little. `strong_but_left_out` lists those rated and reviewed at least like the typical named one. Answers change from day to day: quote the count and the date ("named in 0 of 19 answers on December 16"), never "you're not in ChatGPT". `pitch_line` does that for each business, and stays empty when a match is unclear or fewer than 8 answers named anyone.
 
-To pay for contacts only where there's a case: `check_ai_visibility` → `check_presence(pick: ai_left_out)` → `find_decision_makers` → `lead_sheet(focus: aeo_agency)`. Flags: `ai_left_out_but_strong`, `ai_names_a_weaker_competitor`, `ai_cites_but_does_not_name`, `ai_match_unclear`. Exports get `ai_*` columns, with the competitor named most, the sites the engines read, and a link to a saved answer.
+To pay for contacts only where there's a case: `check_ai_visibility` → `check_presence(pick: ai_left_out)` → `find_decision_makers` → `lead_sheet(focus: aeo_agency)`. Flags: `ai_left_out_but_strong`, `ai_names_a_weaker_competitor`, `ai_cites_but_does_not_name`, `ai_match_unclear`, `ai_other_trade`.
+
+A Maps search for "family lawyer" also returns criminal defence and injury firms. Being left out of answers about another trade is no case, so their Google categories are checked: `trade_fit` 1 or 0.9 does this trade, 0.5 is a sideline or can't be told, 0 is another trade (never picked, no pitch). Two offices of one firm are picked once. Exports get `ai_*` columns, with the competitor named most, the sites the engines read, and a link to a saved answer.
 
 ## Scores
 
@@ -143,7 +145,7 @@ All 0-100, computed on the server from the row (change them in `src/score.ts`):
   - `web_agency`: 60 × website problem (no site or dead 1, blocks visitors 0.7, no public email 0.5) + 20 × phone + 20 × decision-maker tier;
   - `b2b_sales`: 50 × decision-maker tier (×1.2 for a decision-maker role, capped) + 30 × email + 20 × phone;
   - `reputation`: 60 × rating gap to Google's "people also search for" competitors (0.5 stars = full; without them, 4.7 − rating over 0.7) + 20 × email + 20 × decision-maker tier.
-  - `aeo_agency` (after `check_ai_visibility`): 60 × AI opportunity (left out = 1, named less than the most-named business = up to 0.5, unclear = 0; times its rating and reviews against the typical named business) + 20 × email + 20 × decision-maker tier. 0 without an opportunity.
+  - `aeo_agency` (after `check_ai_visibility`): 60 × AI opportunity (left out = 1 × `trade_fit`, named less than the most-named business = up to 0.5, unclear = 0; times its rating and reviews against the typical named business) + 20 × email + 20 × decision-maker tier. 0 without an opportunity.
 
 Flags explain the rest: `website_dead`, `no_public_email`, `instagram_inactive_90d`, `facebook_link_broken`, `no_tiktok_while_40pct_of_peers_have_one`, `no_decision_maker_found`, `rating_below_competitors`…
 
@@ -234,7 +236,8 @@ Each step shows its estimate first, refuses to start above `max_cost_usd` (defau
 | 15 dentists, all three steps | ~9 min | $0.53 |
 | 10 roofers, all three steps | ~2.5 min | $0.30 |
 | Find businesses, per business | | ~$0.002 |
-| AI visibility, per list (20 answers) | ~5 min | $0.35 |
+| AI visibility, per list (20 answers) | 5-19 min | $0.35 |
+| 100 Phoenix family lawyers, AI visibility, contacts for 15 | 32 min | $1.02 |
 | Presence, per business (website + ~2 accounts) | | ~$0.01 |
 | Decision-makers, per business | | ~$0.015-0.02 |
 

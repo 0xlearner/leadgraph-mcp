@@ -2,6 +2,7 @@
 
 import type { Lead } from "../leads.js";
 import { answerText, hostOf, namedIn, type AnswerRow, type Named } from "./answers.js";
+import { tradeFit } from "./trade.js";
 import { matcher, matchNamed, maybeIn, mentionedIn, normName, streetKey, type Tier } from "./match.js";
 
 /** 95% Wilson interval of k in n. */
@@ -45,6 +46,7 @@ export interface Report {
   answers: number;
   by_engine: Record<string, { asked: number; failed: number; answers: number }>;
   businesses: Map<string, Visibility>;
+  fit: Map<string, number>; // how surely each business does this trade (trade.ts)
   winners: Winner[];
   sources: { site: string; answers: number; cited: number; example: string; title: string | null }[];
   asked_at: string | null;
@@ -171,6 +173,7 @@ export function visibility(leads: Lead[], rows: AnswerRow[], niche: string, plac
     answers,
     by_engine: byEngine,
     businesses,
+    fit: tradeFit(leads, niche, new Set([...businesses].filter(([, v]) => v.status === "named").map(([id]) => id))),
     winners: winners
       .sort((a, b) => b.n - a.n || (b.entry.reviews ?? 0) - (a.entry.reviews ?? 0))
       .map((w) => {
@@ -190,7 +193,7 @@ const median = (xs: number[]) => {
 /**
  * The strongest pitch: left out, though rated and reviewed at least like the
  * typical business the engines name (both medians, from Google Maps). Being
- * left out alone says little: most businesses are.
+ * left out alone says little: most businesses are. Only those that do this trade.
  */
 export function strongLeftOut(leads: Lead[], r: Report): { bar: { rating: number; reviews: number } | null; leads: Lead[] } {
   const named = leads.filter((l) => r.businesses.get(l.id)?.status === "named" && l.rating !== null && l.review_count !== null);
@@ -199,7 +202,7 @@ export function strongLeftOut(leads: Lead[], r: Report): { bar: { rating: number
   return {
     bar,
     leads: leads
-      .filter((l) => r.businesses.get(l.id)?.status === "left_out" && (l.rating ?? 0) >= bar.rating && (l.review_count ?? 0) >= bar.reviews)
+      .filter((l) => r.businesses.get(l.id)?.status === "left_out" && r.fit.get(l.id)! >= 0.7 && (l.rating ?? 0) >= bar.rating && (l.review_count ?? 0) >= bar.reviews)
       .sort((a, b) => b.review_count! - a.review_count!),
   };
 }

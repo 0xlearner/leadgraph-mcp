@@ -303,9 +303,14 @@ export function createServer(opts: ServerOptions): McpServer {
     const ai = await aiFor(job, leads);
     const pj = find(job, "presence");
     if (!pj) return { leads, selected: leads, presence: null, plan: null, resolved: null, ai };
-    const selected = selectFor(pj, leads, ai);
+    let selected = selectFor(pj, leads, ai);
     const rows = (await Promise.all(pj.runs.map((r) => apify().items<PresenceRow>(r.ds, { fields: PRESENCE_FIELDS })))).flat();
     const presence = new Map(rows.map((r) => [r.businessId, r]));
+    if (pj.params.pick === "ai_left_out") {
+      // what the run checked, not what today's rules would pick: job ids outlive releases
+      const checked = new Map([...presence.keys()].map((id, i) => [id, i]));
+      selected = leads.filter((l) => checked.has(l.id)).sort((a, b) => checked.get(a.id)! - checked.get(b.id)!);
+    }
     const people = find(job, "people");
     if (!people) return { leads, selected, presence, plan: null, resolved: null, ai };
     const plan = planFor(people, selected, presence);
@@ -332,7 +337,7 @@ export function createServer(opts: ServerOptions): McpServer {
   async function summarize(job: Job, d: Data): Promise<Json> {
     if (job.kind === "ai_visibility") {
       const presence = find(job, "presence");
-      const worth = [...d.ai!.rows.values()].filter((a) => a.opportunity >= 0.5).length;
+      const worth = [...d.ai!.rows.values()].filter((a) => a.opportunity > 0.5).length;
       const n = Math.max(1, Math.min(25, worth, leftOutFirst(d.leads, d.ai!.rows).filter((l) => l.website).length));
       return {
         ...summarizeAi(d.leads, d.ai!.report, job.params),
