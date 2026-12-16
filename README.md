@@ -93,6 +93,7 @@ Works well next to placegraph-mcp: its job ids are accepted by `import_businesse
 | `estimate_pipeline` | Upper-bound cost of each step for N businesses. | no |
 | `find_businesses` | Google Maps search (optionally a grid past ~120 per search): name, category, address, phone, website, rating. | yes |
 | `import_businesses` | Your own rows (up to 100), or a placegraph job (its competitor context comes along). | no |
+| `check_ai_visibility` | Asks ChatGPT and Google AI Mode for this trade in this place (5 questions, twice each) and shows which of the businesses they name, who is named instead, and the sites the engines read. One price however long the list. | yes |
 | `check_presence` | Website status, business emails, phones, the team; each social account's match to the business, followers, last post, posts in 90 days. | yes |
 | `find_decision_makers` | LinkedIn: company pages the websites link (and the people they list), the business name, the people the website names. Tiered, with evidence. | yes |
 | `job_status` | A step's status; when done, its result and the next step with its estimate. | no |
@@ -121,6 +122,12 @@ Works well next to placegraph-mcp: its job ids are accepted by `import_businesse
 | `possible` | weaker (e.g. the right employer, another city). Listed, never scored |
 
 Same-name profiles in other cities are dropped. `decision_maker` is `yes` for owner, founder, partner, principal, director, manager roles; `likely` for the practitioner at a small practice (Dr, DDS, Esq.); `no` for staff (assistant, hygienist, coordinator…), who are listed but never chosen.
+
+### Which business an AI answer means
+
+`check_ai_visibility` counts a business as **named** only when the name fits and so does the place: its address, phone, own website, or exact Google rating and review count (`certain`), or a distinctive name that only one business on the list has (`probable`). Another branch of a chain or a generic name is `unclear`, never named and never left out. Google's sponsored block doesn't count. Checked by hand on two December 2026 runs of 100 businesses each: 41 of 41 named businesses right (19 Austin dentists, 22 Dallas roofers), after fixing one wrong match the Dallas run had shown.
+
+Most businesses are left out of AI answers, so that alone says little. `strong_but_left_out` lists those rated and reviewed at least like the typical named one. Answers change from day to day: quote the count and the date ("named in 0 of 19 answers on December 16"), never "you're not in ChatGPT".
 
 ## Scores
 
@@ -223,6 +230,7 @@ Each step shows its estimate first, refuses to start above `max_cost_usd` (defau
 | 15 dentists, all three steps | ~9 min | $0.53 |
 | 10 roofers, all three steps | ~2.5 min | $0.30 |
 | Find businesses, per business | | ~$0.002 |
+| AI visibility, per list (20 answers) | ~5 min | $0.35 |
 | Presence, per business (website + ~2 accounts) | | ~$0.01 |
 | Decision-makers, per business | | ~$0.015-0.02 |
 

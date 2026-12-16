@@ -5,7 +5,7 @@
  *
  * - certain: the name fits, and the address, phone, own website or the exact
  *   Google rating and review count agree
- * - probable: the same distinctive name, only one such on the list, and nothing
+ * - probable: the same distinctive name (more than one word, when it's only in the prose), only one such on the list, and nothing
  *   that contradicts it
  * - unclear: it may be this one (a generic name, another branch of the chain).
  *   Never counted as named, and never called left out.
@@ -17,7 +17,10 @@ import type { Named } from "./answers.js";
 export type Tier = "certain" | "probable" | "unclear";
 
 const FILLER = new Set(["the", "and", "of", "at", "in", "for", "by", "a", "llc", "inc", "pllc", "pc", "co", "ltd", "dds", "dmd", "md", "pa"]);
-const PLACE_WORDS = new Set(["north", "south", "east", "west", "northwest", "northeast", "southwest", "southeast", "central", "downtown", "midtown", "greater", "metro", "city", "local", "best", "top", "pro", "pros", "quality", "affordable", "emergency", "modern", "professional", "premier", "advanced"]);
+const PLACE_WORDS = new Set(["north", "south", "east", "west", "northwest", "northeast", "southwest", "southeast", "central", "downtown", "midtown", "greater", "metro", "city", "local", "best", "top", "pro", "pros", "quality", "affordable", "emergency", "modern", "professional", "premier", "advanced",
+  // what a trade does, in names and in every answer
+  "commercial", "residential", "repair", "repairs", "replacement", "installation", "restoration", "remodeling", "renovation", "renovations", "contracting", "systems", "metal", "flat", "home",
+  "plumbing", "plumber", "plumbers", "drain", "sewer", "heating", "cooling", "air", "conditioning", "hvac", "electric", "electrical", "electrician", "electricians", "cleaning", "landscaping", "painting", "auto"]);
 const DIRECTION = new Set(["n", "s", "e", "w", "ne", "nw", "se", "sw", "north", "south", "east", "west", "interstate", "i", "ih", "hwy", "highway", "us", "ranch", "rd", "county", "cr", "fm", "state", "sr", "the"]);
 
 export const normName = (s: string) =>
@@ -55,7 +58,7 @@ export function matcher(leads: Lead[], niche: string, place: string): Matcher {
   const common = new Set([...normName(`${niche} ${place}`).split(" "), ...leads.map((l) => normName(l.city ?? "")).join(" ").split(" ")]);
   const ownWords = (name: string) => {
     const words = new Set(normName(name).split(" ").filter((w) => w && !FILLER.has(w)));
-    return { words, own: new Set([...words].filter((w) => !GENERIC.has(w) && !GENERIC.has(w.replace(/s$/, "")) && !PLACE_WORDS.has(w) && !common.has(w) && !common.has(w.replace(/s$/, "")) && !(w.length < 2))) };
+    return { words, own: new Set([...words].filter((w) => !GENERIC.has(w) && !GENERIC.has(w.replace(/s$/, "")) && !PLACE_WORDS.has(w) && !common.has(w) && !common.has(w.replace(/s$/, "")))) };
   };
   const names = new Map<string, number>();
   const sites = new Map<string, number>();
@@ -135,7 +138,9 @@ export function mentionedIn(m: Matcher, text: string, skip: Set<string>): Match[
       const street = [...near.matchAll(/\b\d{1,5} [^\n,;(]{3,40}/g)].some((x) => k.street && streetKey(x[0]) === k.street);
       const phone = k.phone.length >= 8 && near.replace(/\D/g, "").includes(k.phone);
       const reviews = (k.lead.review_count ?? 0) >= 20 && new RegExp(`(?<![\\d,])${k.lead.review_count!.toLocaleString("en-US")}(?![\\d,])`).test(near);
-      tier = !longer && (street || phone || reviews) ? "certain" : !longer && k.own.size && !k.twin ? "probable" : "unclear";
+      const word = k.words.size === 1 && !name.includes(" "); // "Commercial" is also just a word
+      if (word && text[at] !== name[0]) continue;
+      tier = !longer && (street || phone || reviews) ? "certain" : !longer && k.own.size && !k.twin && !word ? "probable" : k.own.size || !word ? "unclear" : null;
     }
     if (tier) out.push({ known: k, tier });
   }

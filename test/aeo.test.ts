@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { answerText, namedIn, type AnswerRow } from "../src/aeo/answers.js";
-import { matcher, matchNamed, streetKey } from "../src/aeo/match.js";
+import { matcher, matchNamed, mentionedIn, streetKey } from "../src/aeo/match.js";
 import { buildPrompts, countryOf, densestZips } from "../src/aeo/prompts.js";
 import { strongLeftOut, visibility, wilson } from "../src/aeo/visibility.js";
 import { fromPlaces, type Lead } from "../src/leads.js";
@@ -98,6 +98,14 @@ describe("matching", () => {
   it("a generic name never matches by itself", () => {
     expect(ids(e("Springfield Family Roofing")).every(([, t]) => t === "unclear")).toBe(true);
     expect(ids(e("Springfield Family Roofing", { address: "7 Pine Rd" }))[0]).toEqual(["generic", "certain"]);
+  });
+
+  it("a listing named with an ordinary word isn't named by every answer that uses it", () => {
+    const w = matcher(fromPlaces([place("word", "Commercial", "3 Low Rd"), place("brand", "Roofio", "4 Low Rd")] as any), "roofer", "Springfield, TX");
+    const said = (text: string) => mentionedIn(w, text, new Set()).map((r) => [r.known.lead.id, r.tier]);
+    expect(said("Residential and commercial roofing. Commercial work too.")).toEqual([]);
+    expect(said("Also try Roofio for repairs.")).toEqual([["brand", "unclear"]]);
+    expect(said("Also try Roofio, 4 Low Rd, Springfield.")).toEqual([["brand", "certain"]]);
   });
 
   it("the exact Google rating and review count are a place too", () => {

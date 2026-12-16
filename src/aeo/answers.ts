@@ -65,7 +65,7 @@ function facts(name: string, block: string): Named {
   const phone = plain.match(PHONE)?.[0] ?? null;
   const address = (phone ? plain.replace(phone, " ") : plain).split("\n").map((l) => l.match(ADDRESS)?.[0]).find((a) => a && !NOT_STREET.test(a)) ?? null;
   const rating = plain.match(/(?<![\d.])([1-5]\.\d)(?:\s*(?:\/\s*5|★|stars?|out of 5|\(|\n|·))/i)?.[1];
-  const reviews = plain.match(/([\d.,]+[Kk]?)\+?\s+(?:Google |patient )?reviews/i)?.[1] ?? plain.match(/[1-5]\.\d(?:\/5)?\s*\(([\d.,]+[Kk]?)/)?.[1];
+  const reviews = plain.match(/reviews:\s*([\d,]+)/i)?.[1] ?? plain.match(/(\d[\d,]*(?:\.\d+[Kk]|[Kk])?)\+?\s+(?:Google |patient )?reviews/i)?.[1] ?? plain.match(/[1-5]\.\d(?:\/5)?\s*\(([\d.,]+[Kk]?)/)?.[1];
   return { name: name.trim(), address, phone, rating: rating ? Number(rating) : null, reviews: count(reviews), hosts: [...new Set(links)] };
 }
 
@@ -112,10 +112,13 @@ function chatgpt(text: string, sources: Source[]): Named[] {
 function aiMode(text: string): Named[] {
   const out: Named[] = [];
   // cards: name, rating, (reviews), category, hours and area, Call
-  for (const m of text.matchAll(/(?:^|\n)(?![(\d][\d.,KkMm]*\)?\n)([^\n]{3,90})\n(?:([1-5]\.\d)\n\(([\d.,]+[KkMm]?)\)\n)?[^\n]{3,45}\n(?:(?:Open|Closed|Opens|Temporarily)([^\n]*)|[^\n]{2,45})\nCall(?=\n|$)/g)) {
+  const cards = [...text.matchAll(/(?:^|\n)(?![(\d][\d.,KkMm]*\)?\n)([^\n]{3,90})\n(?:([1-5]\.\d)\n\(([\d.,]+[KkMm]?)\)\n)?[^\n]{3,45}\n(?:(?:Open|Closed|Opens|Temporarily)([^\n]*)|[^\n]{2,45})\nCall(?=\n|$)/g)];
+  cards.forEach((m, i) => {
+    // the sentence under the card often gives the address and phone
+    const under = facts("", text.slice(m.index + m[0].length, Math.min(m.index + m[0].length + 350, cards[i + 1]?.index ?? Infinity)));
     const where = (m[4] ?? "").match(ADDRESS)?.[0] ?? null;
-    out.push({ name: m[1].trim(), rating: m[2] ? Number(m[2]) : null, reviews: count(m[3]), address: where && !NOT_STREET.test(where) && !/^\d+ [AP]M/.test(where) ? where : null, phone: null, hosts: [] });
-  }
+    out.push({ name: m[1].trim(), rating: m[2] ? Number(m[2]) : null, reviews: count(m[3]), address: where && !NOT_STREET.test(where) && !/^\d+ [AP]M/.test(where) ? where : under.address, phone: under.phone, hosts: [] });
+  });
   for (const line of text.split("\n")) {
     const cells = line.split("\t");
     if (cells.length < 3 || cells[0].length > 90 || !/[A-Za-z]/.test(cells[0])) continue;
