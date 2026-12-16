@@ -199,11 +199,14 @@ Leads above are local businesses you don't know yet. This is the other half: con
 | `leadership` (LinkedIn) | a leader who left or arrived |
 | `tech` (website, off by default, no extra charge) | a technology added or removed: marketing automation, chat, analytics, shop, payments and more, about 170. Name the ones you care about in `technologies` and they count as high |
 | `website` (off by default, no extra charge) | pages the homepage newly links to (product, solution, comparison, integration, partners...), plan and price changes, names that appear on or disappear from the team page |
+| `news` (off by default, no extra charge) | funding, acquisitions (either side), IPO plans, layoffs, executive hires, new offices; product launches as low |
 | `employer` (Glassdoor, off by default) | rating changes, a new CEO, reviews that mention layoffs |
 
 A technology counts as removed only after two checks in a row miss it. Tools loaded after consent, or used only inside a company, can't be seen.
 
 Website changes follow the same rule: a price change, a dropped page or a name gone from the team page is reported only when two checks in a row show it, so about a week later. A name gone from a team page isn't proof that the person left. Prices are the ones shown to a visitor from the US. Prices drawn by scripts can't be read, and amounts that aren't tied to a plan come back as `low`: some pages vary them between visits. In a replay of archived versions of 17 software companies' sites (April to August 2026) it found, for example, Zendesk's Contact Center going from $50 to $83.
+
+News comes from Google News headlines, and only from the headline. One counts when the company itself does the thing ("Ramp raises...", not "Boat ramp closes..."), so some news is missed, and companies with little press get none. Give each account its name as the press writes it. One event is reported once, with the number of articles. On 25 companies the rules had not been tuned on (90 days, December 2026) they gave 40 signals; one was about another company of the same name (Mercury), three took a raised forecast or a revenue figure for funding (since fixed), and at least four events were missed over their wording (since added).
 
 A source with nothing verified for a domain is listed under `not_read` and nothing is concluded from it. Nothing is scheduled for you: run `watch_accounts(monitor: "name")` about once a week, from a scheduled agent if you like. Snapshots are kept in the key-value store `leadgraph-account-monitors` on your own Apify account; delete it to forget everything. A check of three companies cost $0.05 to $0.08.
 

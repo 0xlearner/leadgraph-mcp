@@ -50,6 +50,8 @@ export interface PresenceRow {
   flags?: string[];
   /** With includeTechStack; null when the site couldn't be read. */
   techStack?: { version: number; complete: boolean; technologies: { name: string; category: string; source: string; evidence: string }[] } | null;
+  /** With includeNews: recent headlines that name the company; null when Google refused. */
+  news?: { title: string; publisher: string | null; publisherUrl: string | null; publishedAt: string | null; url: string }[] | null;
   /** With includeSiteWatch; null when the homepage couldn't be read twice. */
   siteWatch?: {
     version: number;

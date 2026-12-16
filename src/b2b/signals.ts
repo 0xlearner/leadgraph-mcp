@@ -13,9 +13,10 @@
 import { orderedTokens, registrable } from "../leads.js";
 import { companySlug, sameName, titleRole, type LinkedInRow, type PresenceRow } from "../people.js";
 import { checkContacts, cleanName, matchCompany, profileId, type Contact } from "./contacts.js";
+import { compareNews, type NewsState } from "./news.js";
 import { compareSite, type SiteState } from "./website.js";
 
-export const SOURCES = ["hiring", "company", "leadership", "tech", "website", "employer"] as const;
+export const SOURCES = ["hiring", "company", "leadership", "tech", "website", "news", "employer"] as const;
 export type Source = (typeof SOURCES)[number];
 export type Strength = "low" | "med" | "high";
 
@@ -101,6 +102,7 @@ export interface Snapshot {
   leaders?: Leader[];
   tech?: { version: number; complete: boolean; items: TechItem[] };
   site?: SiteState;
+  news?: NewsState;
   employer?: { id: number; url: string | null; rating: number | null; ceo: string | null; ceo_approval: number | null; outlook: number | null; reviews: number | null; size: string | null; revenue: string | null; industry: string | null; last_review: string | null };
   signals: Signal[];
 }
@@ -210,6 +212,7 @@ export function takeSnapshot(a: Account, rows: Rows, prev: Snapshot | null, opts
   leadership(a, rows, prev, opts, snap, emit);
   tech(a, rows.sites, prev, opts, snap, emit);
   website(a, rows.sites, prev, opts, snap, emit);
+  news(a, rows.sites, prev, opts, snap, emit);
   employer(a, rows.glassdoor, prev, snap, emit);
   return snap;
 }
@@ -369,6 +372,16 @@ function website(a: Account, rows: PresenceRow[] | null, prev: Snapshot | null, 
   if (r.state) snap.site = r.state;
   if (r.read) snap.read.website = snap.at;
   for (const c of r.changes) emit(c.type, c.strength, c.summary, c.url, c.detail);
+}
+
+function news(a: Account, rows: PresenceRow[] | null, prev: Snapshot | null, opts: Options, snap: Snapshot, emit: Emit): void {
+  const r = compareNews(a.name, rows?.find((x) => x.businessId === a.domain), prev?.news, prev?.read.news, snap.at, (title) => opts.roles.length > 0 && isLeadership(title, opts.roles));
+  if (r.state) snap.news = r.state;
+  if (r.read) snap.read.news = snap.at;
+  for (const e of r.fresh) {
+    const more = e.articles > 1 ? `, and ${e.articles - 1} more article${e.articles > 2 ? "s" : ""}` : "";
+    emit(`news_${e.type}`, e.strength, `"${e.title}" (${[e.publisher, e.date.slice(0, 10)].filter(Boolean).join(", ")}${more})`, e.url, { event: e.type, published: e.date, publisher: e.publisher, articles: e.articles, note: "from headlines only" });
+  }
 }
 
 const LAYOFF = /\blay-?offs?\b|\blaid off\b|\breduction in force\b|\bRIFs?\b|\bmass (firing|termination)s?\b/i;
