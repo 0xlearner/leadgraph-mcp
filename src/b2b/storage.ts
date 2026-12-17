@@ -53,6 +53,12 @@ export class Storage {
     return res.status === 404 ? null : ((await res.json()) as T);
   }
 
+  /** Another tool's record in a named store on this account; never creates the store. */
+  async readFrom<T>(username: string, store: string, key: string): Promise<T | null> {
+    const res = await this.call(`/key-value-stores/${encodeURIComponent(`${username}~${store}`)}/records/${encodeURIComponent(key)}`);
+    return res.status === 404 ? null : ((await res.json()) as T);
+  }
+
   async write(key: string, value: unknown): Promise<void> {
     const res = await this.call(`/key-value-stores/${await this.store()}/records/${key}`, { method: "PUT", body: JSON.stringify(value) });
     if (!res.ok) throw new ApifyError(res.status, "Apify wouldn't save the monitor.");

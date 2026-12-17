@@ -16,7 +16,9 @@ import { z } from "zod";
 import { aiRows, leftOutFirst, type AiRow } from "./aeo/pitch.js";
 import { answersOf, reportFor, summarizeAi } from "./aeo/report.js";
 import { AI_ENGINES, buildPrompts, countryOf, DEFAULT_ENGINES, type AiEngine } from "./aeo/prompts.js";
+import { auditCall, CITESCOPE_STORE, isCitescopeJob, onlyUsed, reusable, type StoredRow } from "./aeo/handoff.js";
 import type { AnswerRow } from "./aeo/answers.js";
+import { Storage } from "./b2b/storage.js";
 import type { Report } from "./aeo/visibility.js";
 import {
   ACTORS,
@@ -119,7 +121,7 @@ const jobArg = z.string().describe("A job id from an earlier step (lg2_...).");
 const pickArg = z.enum(["first", "lowest_rated", "most_reviewed", "fewest_reviews", "ai_left_out"]).optional().describe("Which businesses to take: ai_left_out (after check_ai_visibility: the ones AI answers leave out, the strongest first), first (search order), lowest_rated (with min_reviews), most_reviewed, fewest_reviews.");
 const focusArg = z.enum(FOCUSES as [Focus, ...Focus[]]).optional().describe("What lead_score ranks for: social_agency (quiet or missing social accounts), web_agency (dead or weak websites), b2b_sales (a reachable decision-maker), reputation (rating below competitors), aeo_agency (after check_ai_visibility: left out of AI answers though as strong as the ones named). Default b2b_sales.");
 
-const ANSWER_FIELDS = ["prompt", "engine", "run", "ok", "error", "answer", "evidence"];
+const ANSWER_FIELDS = ["prompt", "engine", "country", "run", "ok", "error", "answer", "evidence"];
 const PRESENCE_FIELDS = ["businessId", "name", "website", "emails", "personalEmailsWithheld", "phones", "people", "accounts", "presence", "linkedin", "flags"];
 
 export function createServer(opts: ServerOptions): McpServer {
@@ -206,6 +208,7 @@ export function createServer(opts: ServerOptions): McpServer {
 
   async function charged(job: Job, states: RunInfo[]): Promise<number> {
     let usd = 0;
+    if (job.params.reused) return 0; // paid for by the run that asked
     for (let i = 0; i < job.runs.length; i++) usd += cost(states[i].chargedEvents, await priceOf(job.runs[i].actor));
     return Math.round(usd * 10_000) / 10_000;
   }
@@ -334,8 +337,22 @@ export function createServer(opts: ServerOptions): McpServer {
   }
 
   async function loadAnswers(job: Job): Promise<AnswerRow[]> {
-    const rows = (await Promise.all(job.runs.map((r) => apify().items<AnswerRow>(r.ds, { fields: ANSWER_FIELDS })))).flat();
-    return answersOf(rows);
+    const rows = (await Promise.all(job.runs.map((r) => apify().items<StoredRow>(r.ds, { fields: ANSWER_FIELDS })))).flat();
+    return answersOf(job.params.reused ? onlyUsed(rows, job.params) : rows);
+  }
+
+  /** The answers of a CiteScope job or a worker run on the caller's account. */
+  async function storedAnswers(id: string): Promise<{ run: RunInfo; rows: StoredRow[] }> {
+    let runId = id;
+    if (isCitescopeJob(id)) {
+      const saved = await new Storage(token(), counted).readFrom<{ run_id?: string | null }>((await apify().me()) ?? "", CITESCOPE_STORE, `job-${id}`);
+      if (!saved) throw new Error(`No CiteScope job ${id} on this Apify account.`);
+      if (!saved.run_id) throw new Error(`CiteScope job ${id} asked only Perplexity: no ChatGPT or Google answers to use.`);
+      runId = saved.run_id;
+    }
+    const run = await apify().run(runId);
+    if (!TERMINAL.has(run.status)) throw new Error("That run is still asking: try again when it has finished.");
+    return { run, rows: await apify().items<StoredRow>(run.datasetId, { fields: ["prompt", "engine", "country", "run", "ok"] }) };
   }
 
   async function summarize(job: Job, d: Data): Promise<Json> {
@@ -426,14 +443,14 @@ export function createServer(opts: ServerOptions): McpServer {
     return out;
   }
 
-  async function sheetFor(jobId: string, focus: Focus): Promise<{ job: Job; rows: SheetRow[] }> {
+  async function sheetFor(jobId: string, focus: Focus): Promise<{ job: Job; rows: SheetRow[]; data: Data }> {
     const job = await decodeJob(jobId);
     await requireFinished(job);
     const d = await collect(job);
     if (focus === "aeo_agency" && !d.ai) throw new Error("focus aeo_agency needs check_ai_visibility first.");
     const rows = buildSheet(d.selected, d.presence, d.resolved, focus, d.ai?.rows);
     rows.sort((a, b) => b.lead_score - a.lead_score);
-    return { job, rows };
+    return { job, rows, data: d };
   }
 
   const guard = async (fn: () => Promise<any>) => {
@@ -596,13 +613,14 @@ export function createServer(opts: ServerOptions): McpServer {
         prompts: z.array(z.string().min(5).max(300)).min(1).max(10).optional().describe("Your own questions instead of the five built ones."),
         engines: z.array(z.enum(AI_ENGINES)).min(1).optional().describe("Default chatgpt and google-ai-mode."),
         runs: z.number().int().min(1).max(5).optional().describe("Times each question is asked (default 2: answers differ from one time to the next)."),
+        reuse: z.string().regex(/^[A-Za-z0-9]{12,20}$/).optional().describe("Free: use answers already paid for instead of asking. A CiteScope job_id, or a citescope-worker run id. Only its questions about this trade and place count (or the ones in prompts)."),
         country: z.string().regex(/^[A-Za-z]{2}$/).optional().describe("Country to ask from, e.g. US (default: from the addresses)."),
         max_cost_usd: maxCostArg,
         wait_s: waitArg,
       },
       annotations: { title: "Check AI visibility (ChatGPT, Google AI)", ...RUN_TOOL },
     },
-    ({ job_id, niche, location, areas, prompts, engines, runs, country, max_cost_usd, wait_s }) =>
+    ({ job_id, niche, location, areas, prompts, engines, runs, reuse, country, max_cost_usd, wait_s }) =>
       guard(async () => {
         const base = await decodeJob(job_id);
         const bj = find(base, "businesses");
@@ -614,6 +632,14 @@ export function createServer(opts: ServerOptions): McpServer {
         const trade = niche ?? (bj.params.query as string | undefined);
         const place = location ?? (bj.params.location as string | undefined);
         if (!trade || !place) return fail("Give niche and location, e.g. niche: 'roofer', location: 'Dallas, TX'.");
+        if (reuse) {
+          const { run, rows } = await storedAnswers(reuse);
+          const use = reusable(rows, leads, trade, place, prompts?.map((p) => p.trim()), country);
+          if (!use.answers) return fail(`That run has no ChatGPT or Google answers to questions about "${trade}" in ${place} (country ${use.country}). To use others, pass them as prompts. It asked: ${use.ignored.slice(0, 5).map((p) => `"${p}"`).join(", ") || "nothing readable"}.`);
+          const { ignored, answers, ...params } = use;
+          const job: Job = { v: 1, kind: "ai_visibility", runs: [{ id: run.id, ds: run.datasetId, actor: "answers", role: "answers" }], params: { niche: trade, location: place, ...params, reused: true }, createdAt: new Date().toISOString(), base };
+          return status(job, 0, { estimate_usd: 0, reused: { answers, questions: params.prompts, questions_not_used: ignored.slice(0, 10) } });
+        }
         const plan = {
           prompts: prompts ? [...new Set(prompts.map((p) => p.trim()))] : buildPrompts(trade, place, leads, areas),
           engines: [...new Set(engines ?? DEFAULT_ENGINES)] as AiEngine[],
@@ -709,17 +735,19 @@ export function createServer(opts: ServerOptions): McpServer {
     "lead_profile",
     {
       title: "Lead profile",
-      description: "Everything about one business of a finished job: contacts, every person found with tier and evidence, every social account, LinkedIn company pages, scores and flags. Free.",
+      description: "Everything about one business of a finished job: contacts, every person found with tier and evidence, every social account, LinkedIn company pages, scores and flags; after check_ai_visibility also the CiteScope call for a full audit. Free.",
       inputSchema: { job_id: jobArg, business_id: z.string().describe("The row's id from lead_sheet.") },
       annotations: { title: "Lead profile", ...READ_TOOL },
     },
     ({ job_id, business_id }) =>
       guard(async () => {
-        const { rows } = await sheetFor(job_id, "b2b_sales");
+        const { job, rows, data } = await sheetFor(job_id, "b2b_sales");
         const row = rows.find((r) => r.id === business_id);
         if (!row) return fail("No business with that id in this job.");
         const scores = Object.fromEntries(FOCUSES.filter((f) => f !== "aeo_agency" || row.ai).map((f) => [f, buildSheetScore(row, f)]));
-        return text({ ...row, lead_score_by_focus: scores });
+        const lead = data.leads.find((l) => l.id === business_id);
+        const audit = lead && data.ai && row.ai?.trade_fit !== 0 ? auditCall(lead, data.leads, data.ai.report, find(job, "ai_visibility")!.params) : null;
+        return text({ ...row, lead_score_by_focus: scores, ...(audit && { next_steps: [audit] }) });
       }),
   );
 
