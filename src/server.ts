@@ -55,7 +55,7 @@ import {
 } from "./people.js";
 import { buildSheet, FOCUSES, leadScore, type Focus, type SheetRow } from "./score.js";
 
-export const VERSION = "0.7.0";
+export const VERSION = "0.8.0";
 
 /** Per-call state: on the Worker one server object serves many calls in turn. */
 export interface CallContext {
