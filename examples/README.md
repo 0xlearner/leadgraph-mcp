@@ -11,6 +11,15 @@ One worked example per use case: the prompt, the tools Claude picked, its answer
 | [CRM enrichment: five Atlanta salons from a CRM export](crm-enrichment.md) | CRM enrichment | $0.04 |
 | [Medical billing and coding: independent family practices in Houston](medical-billing.md) | B2B sales to medical practices (billing, coding, insurance claims) | $0.23 |
 
+## With the AI visibility check
+
+What ChatGPT and Google's AI Mode answer, and who they leave out. Called from a script in December 2026, without an AI agent.
+
+| Example | Use case | Apify cost |
+|---|---|---|
+| [AI visibility agency: Phoenix family lawyers that AI answers leave out](aeo-agency.md) | selling AI visibility (AEO / GEO) | $0.93 |
+| [Medical billing: independent Houston practices that AI answers leave out](medical-billing-ai.md) | B2B sales to medical practices, with a reason to call | $0.79 |
+
 ## On a schedule, with n8n
 
 The same tools without an AI agent: [two n8n workflows to import](n8n/README.md), each with an example run from 2026-12-15.

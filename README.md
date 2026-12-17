@@ -23,6 +23,7 @@ Data comes from three actors on Apify, run on **your** Apify account (you pay pe
 | **A B2B sales team** | "Dental practices near Houston and who runs them, with a business email" | `b2b_sales` |
 | **Medical billing / coding** | "Independent family practices in Houston (no hospital groups) and who runs them" | `b2b_sales` |
 | **Reputation management** | "From my placegraph territory job: businesses trailing their competitors, with their owners" | `reputation` |
+| **AI visibility (AEO)** | "Roofers in Dallas that ChatGPT doesn't recommend though they're as good as the ones it does, with who to contact" | `aeo_agency` |
 | **CRM / RevOps** | "Add social accounts and decision-makers to these 80 accounts" (your rows) | any |
 
 **[Worked examples](examples/README.md)**: one per use case, run from a plain prompt in Claude Code, with the tools it picked, its answer and the Apify cost ($0.04 to $0.66 each, six use cases). **[n8n workflows](examples/n8n/README.md)**: weekly account signals and a monthly CRM freshness check, ready to import.
@@ -93,6 +94,7 @@ Works well next to placegraph-mcp: its job ids are accepted by `import_businesse
 | `estimate_pipeline` | Upper-bound cost of each step for N businesses. | no |
 | `find_businesses` | Google Maps search (optionally a grid past ~120 per search): name, category, address, phone, website, rating. | yes |
 | `import_businesses` | Your own rows (up to 100), or a placegraph job (its competitor context comes along). | no |
+| `check_ai_visibility` | Asks ChatGPT and Google AI Mode for this trade in this place (5 questions, twice each) and shows which of the businesses they name, who is named instead, and the sites the engines read. One price however long the list. | yes |
 | `check_presence` | Website status, business emails, phones, the team; each social account's match to the business, followers, last post, posts in 90 days. | yes |
 | `find_decision_makers` | LinkedIn: company pages the websites link (and the people they list), the business name, the people the website names. Tiered, with evidence. | yes |
 | `job_status` | A step's status; when done, its result and the next step with its estimate. | no |
@@ -122,6 +124,16 @@ Works well next to placegraph-mcp: its job ids are accepted by `import_businesse
 
 Same-name profiles in other cities are dropped. `decision_maker` is `yes` for owner, founder, partner, principal, director, manager roles; `likely` for the practitioner at a small practice (Dr, DDS, Esq.); `no` for staff (assistant, hygienist, coordinator…), who are listed but never chosen.
 
+### Which business an AI answer means
+
+`check_ai_visibility` counts a business as **named** only when the name fits and so does the place: its address, phone, own website, or exact Google rating and review count (`certain`), or a distinctive name that only one business on the list has (`probable`). Another branch of a chain or a generic name is `unclear`, never named and never left out. Google's sponsored block doesn't count. Checked by hand on four December 2026 runs of 100 businesses each: Houston family doctors, 13 of 14 named businesses right, then 13 of 13 after fixing that one; Phoenix family lawyers, 21 of 21 named businesses right with the rules as they were; Dallas roofers, 22 of 23, then 22 of 22 after fixing that one; Austin dentists, on which the rules were written, 19 of 19.
+
+Most businesses are left out of AI answers, so that alone says little. `strong_but_left_out` lists those rated and reviewed at least like the typical named one. Answers change from day to day: quote the count and the date ("named in 0 of 19 answers on December 16"), never "you're not in ChatGPT". `pitch_line` does that for each business, and stays empty when a match is unclear or fewer than 8 answers named anyone.
+
+To pay for contacts only where there's a case: `check_ai_visibility` → `check_presence(pick: ai_left_out)` → `find_decision_makers` → `lead_sheet(focus: aeo_agency)`. Flags: `ai_left_out_but_strong`, `ai_names_a_weaker_competitor`, `ai_cites_but_does_not_name`, `ai_match_unclear`, `ai_other_trade`, `ai_group_location` (likely a branch of a larger group). To choose the businesses yourself, pass `check_presence(business_ids: [...])`. Worked examples: [family lawyers](examples/aeo-agency.md), [medical practices](examples/medical-billing-ai.md).
+
+A Maps search for "family lawyer" also returns criminal defence and injury firms. Being left out of answers about another trade is no case, so their Google categories are checked: `trade_fit` 1 or 0.9 does this trade, 0.5 is a sideline or can't be told, 0 is another trade (never picked, no pitch). Two offices of one firm are picked once. Exports get `ai_*` columns, with the competitor named most, the sites the engines read, and a link to a saved answer.
+
 ## Scores
 
 All 0-100, computed on the server from the row (change them in `src/score.ts`):
@@ -133,6 +145,7 @@ All 0-100, computed on the server from the row (change them in `src/score.ts`):
   - `web_agency`: 60 × website problem (no site or dead 1, blocks visitors 0.7, no public email 0.5) + 20 × phone + 20 × decision-maker tier;
   - `b2b_sales`: 50 × decision-maker tier (×1.2 for a decision-maker role, capped) + 30 × email + 20 × phone;
   - `reputation`: 60 × rating gap to Google's "people also search for" competitors (0.5 stars = full; without them, 4.7 − rating over 0.7) + 20 × email + 20 × decision-maker tier.
+  - `aeo_agency` (after `check_ai_visibility`): 60 × AI opportunity (left out = 1 × `trade_fit`, named less than the most-named business = up to 0.5, unclear = 0; times its rating and reviews against the typical named business) + 20 × email + 20 × decision-maker tier. 0 without an opportunity.
 
 Flags explain the rest: `website_dead`, `no_public_email`, `instagram_inactive_90d`, `facebook_link_broken`, `no_tiktok_while_40pct_of_peers_have_one`, `no_decision_maker_found`, `rating_below_competitors`…
 
@@ -223,6 +236,8 @@ Each step shows its estimate first, refuses to start above `max_cost_usd` (defau
 | 15 dentists, all three steps | ~9 min | $0.53 |
 | 10 roofers, all three steps | ~2.5 min | $0.30 |
 | Find businesses, per business | | ~$0.002 |
+| AI visibility, per list (20 answers) | 5-19 min | $0.35 |
+| 100 Phoenix family lawyers, AI visibility, contacts for 15 | 32 min | $1.02 |
 | Presence, per business (website + ~2 accounts) | | ~$0.01 |
 | Decision-makers, per business | | ~$0.015-0.02 |
 

@@ -119,7 +119,7 @@ export function fromImported(rows: ImportedRow[]): Lead[] {
   return out;
 }
 
-export type LeadPick = "first" | "lowest_rated" | "most_reviewed" | "fewest_reviews";
+export type LeadPick = "ai_left_out" | "first" | "lowest_rated" | "most_reviewed" | "fewest_reviews";
 
 /** The leads a step works on: with a website (presence needs one), in the categories, picked. */
 export function pickLeads(
@@ -145,6 +145,7 @@ export function pickLeads(
     case "fewest_reviews":
       pool = pool.filter((l) => (l.review_count ?? 0) >= min).sort((a, b) => (a.review_count ?? 0) - (b.review_count ?? 0));
       break;
+    case "ai_left_out": // the caller orders them (aeo/pitch.ts)
     case "first":
       break;
   }
@@ -156,9 +157,9 @@ export function pickLeads(
 const LEGAL = /\b(p\.?l\.?l\.?c\.?|l\.?l\.?c\.?|l\.?l\.?p\.?|p\.?c\.?|p\.?a\.?|inc\.?|ltd\.?|chartered|corp\.?|co\.)$/i;
 const CREDENTIAL = /,?\s*\b(dds|d\.d\.s\.?|dmd|d\.m\.d\.?|md|m\.d\.|do|dvm|od|dc|esq\.?|jd|j\.d\.|cpa|ms|msd|fagd|phd)\b\.?/gi;
 
-/** The business name as people write it: before "|", ":" or " - ", no legal suffix. */
+/** The business name as people write it: before "|", ":", ";" or " - ", no legal suffix. */
 export function coreName(name: string): string {
-  let n = name.split(/\s+[|:–—]\s+|\s+-\s+/)[0].trim();
+  let n = name.split(/\s+[|:–—]\s+|\s+-\s+|;\s+/)[0].trim();
   for (let i = 0; i < 3; i++) n = n.replace(/[,\s]+$/, "").replace(LEGAL, "").trim();
   return n.replace(/[,\s]+$/, "");
 }
@@ -179,7 +180,7 @@ export function personNamed(name: string): string | null {
 }
 
 /** Name words that identify a business (generic trade words dropped). */
-const GENERIC = new Set([
+export const GENERIC = new Set([
   "dental", "dentistry", "dentist", "dentists", "family", "smile", "smiles", "care", "center", "centre",
   "group", "associates", "studio", "office", "offices", "orthodontics", "pediatric", "cosmetic", "general",
   "implant", "implants", "clinic", "practice", "oral", "surgery", "dr", "law", "firm", "attorneys",

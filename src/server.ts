@@ -13,8 +13,15 @@ import { scoreLead } from "./placegraph/leads.js";
 import { categoriesOf, PLACE_FIELDS, type Place } from "./placegraph/util.js";
 import { z } from "zod";
 
+import { aiRows, leftOutFirst, type AiRow } from "./aeo/pitch.js";
+import { answersOf, reportFor, summarizeAi } from "./aeo/report.js";
+import { AI_ENGINES, buildPrompts, countryOf, DEFAULT_ENGINES, type AiEngine } from "./aeo/prompts.js";
+import type { AnswerRow } from "./aeo/answers.js";
+import type { Report } from "./aeo/visibility.js";
 import {
   ACTORS,
+  answersEvents,
+  answersInput,
   cost,
   linkedinEvents,
   linkedinInput,
@@ -46,7 +53,7 @@ import {
 } from "./people.js";
 import { buildSheet, FOCUSES, leadScore, type Focus, type SheetRow } from "./score.js";
 
-export const VERSION = "0.6.0";
+export const VERSION = "0.7.0";
 
 /** Per-call state: on the Worker one server object serves many calls in turn. */
 export interface CallContext {
@@ -87,6 +94,8 @@ Every step shows its cost estimate first and refuses to start above max_cost_usd
 
 Free once a step finished: lead_sheet (the joined, scored list, filter and sort by focus: social_agency, web_agency, b2b_sales, reputation), lead_profile (one business, every field and its evidence), export_leads (CSV for a CRM, JSON, Cypher for Neo4j).
 
+Optional, any time after step 1: check_ai_visibility asks ChatGPT and Google AI Mode for this trade in this place and shows which of the businesses they name and who is named instead. Most businesses are left out, so that alone is no pitch: lead with the ones in strong_but_left_out (check_presence with pick ai_left_out takes those first; focus aeo_agency ranks them; pitch_line is one honest sentence each). Never tell a business it "isn't in ChatGPT": say in how many of how many answers it was named, and when.
+
 For B2B contacts you already have (a CRM list), a separate chain: import_contacts (rows or CSV) -> check_freshness: does each person still work there? -> freshness_sheet / export_contacts. find_replacements then looks for who holds the role of those who left. unverified means nothing could be tied to the contact, never that they left; show confidence "possible" rows as needing a human check.
 
 Emails are the business's own inboxes (info@, office@...) unless personal_emails is turned on. Use the data lawfully (GDPR, CAN-SPAM, PECR) when contacting people.`;
@@ -107,9 +116,10 @@ const READ_TOOL = { readOnlyHint: true, destructiveHint: false, idempotentHint: 
 const waitArg = z.number().int().min(0).max(120).optional().describe("Seconds to wait for the runs before returning a job id (default 45).");
 const maxCostArg = z.number().positive().max(100).optional().describe("Refuse to start if the estimated cost is above this (USD). Default 5.");
 const jobArg = z.string().describe("A job id from an earlier step (lg2_...).");
-const pickArg = z.enum(["first", "lowest_rated", "most_reviewed", "fewest_reviews"]).optional().describe("Which businesses to take: first (search order), lowest_rated (with min_reviews), most_reviewed, fewest_reviews.");
-const focusArg = z.enum(FOCUSES as [Focus, ...Focus[]]).optional().describe("What lead_score ranks for: social_agency (quiet or missing social accounts), web_agency (dead or weak websites), b2b_sales (a reachable decision-maker), reputation (rating below competitors). Default b2b_sales.");
+const pickArg = z.enum(["first", "lowest_rated", "most_reviewed", "fewest_reviews", "ai_left_out"]).optional().describe("Which businesses to take: ai_left_out (after check_ai_visibility: the ones AI answers leave out, the strongest first), first (search order), lowest_rated (with min_reviews), most_reviewed, fewest_reviews.");
+const focusArg = z.enum(FOCUSES as [Focus, ...Focus[]]).optional().describe("What lead_score ranks for: social_agency (quiet or missing social accounts), web_agency (dead or weak websites), b2b_sales (a reachable decision-maker), reputation (rating below competitors), aeo_agency (after check_ai_visibility: left out of AI answers though as strong as the ones named). Default b2b_sales.");
 
+const ANSWER_FIELDS = ["prompt", "engine", "run", "ok", "error", "answer", "evidence"];
 const PRESENCE_FIELDS = ["businessId", "name", "website", "emails", "personalEmailsWithheld", "phones", "people", "accounts", "presence", "linkedin", "flags"];
 
 export function createServer(opts: ServerOptions): McpServer {
@@ -235,6 +245,15 @@ export function createServer(opts: ServerOptions): McpServer {
     presence: Map<string, PresenceRow> | null;
     plan: LinkedInPlan | null;
     resolved: Resolved | null;
+    ai: { report: Report; rows: Map<string, AiRow> } | null; // after check_ai_visibility
+  }
+
+  async function aiFor(job: Job, leads: Lead[]): Promise<Data["ai"]> {
+    const aj = find(job, "ai_visibility");
+    if (!aj) return null;
+    const { niche, location } = aj.params as { niche: string; location: string };
+    const report = reportFor(leads, await loadAnswers(aj), niche, location);
+    return { report, rows: aiRows(leads, report, aj.params) };
   }
 
   async function loadLeads(bj: Job): Promise<Lead[]> {
@@ -266,9 +285,13 @@ export function createServer(opts: ServerOptions): McpServer {
     return fromPlaces(rows);
   }
 
-  function selectFor(pj: Job, leads: Lead[]): Lead[] {
+  function selectFor(pj: Job, leads: Lead[], ai: Data["ai"]): Lead[] {
     const p = pj.params;
-    return pickLeads(leads, {
+    if (p.ids) {
+      const byId = new Map(leads.map((l) => [l.id, l]));
+      return (p.ids as string[]).map((id) => byId.get(id)!).filter((l) => l?.website);
+    }
+    return pickLeads(p.pick === "ai_left_out" ? leftOutFirst(leads, ai?.rows ?? new Map()) : leads, {
       pick: (p.pick as LeadPick) ?? "first",
       n: Number(p.n ?? 25),
       categories: p.categories as string[] | undefined,
@@ -281,16 +304,22 @@ export function createServer(opts: ServerOptions): McpServer {
     const bj = find(job, "businesses");
     if (!bj) throw new Error("no businesses step in this job");
     const leads = await loadLeads(bj);
+    const ai = await aiFor(job, leads);
     const pj = find(job, "presence");
-    if (!pj) return { leads, selected: leads, presence: null, plan: null, resolved: null };
-    const selected = selectFor(pj, leads);
+    if (!pj) return { leads, selected: leads, presence: null, plan: null, resolved: null, ai };
+    let selected = selectFor(pj, leads, ai);
     const rows = (await Promise.all(pj.runs.map((r) => apify().items<PresenceRow>(r.ds, { fields: PRESENCE_FIELDS })))).flat();
     const presence = new Map(rows.map((r) => [r.businessId, r]));
+    if (pj.params.pick === "ai_left_out" && !pj.params.ids) {
+      // what the run checked, not what today's rules would pick: job ids outlive releases
+      const checked = new Map([...presence.keys()].map((id, i) => [id, i]));
+      selected = leads.filter((l) => checked.has(l.id)).sort((a, b) => checked.get(a.id)! - checked.get(b.id)!);
+    }
     const people = find(job, "people");
-    if (!people) return { leads, selected, presence, plan: null, resolved: null };
+    if (!people) return { leads, selected, presence, plan: null, resolved: null, ai };
     const plan = planFor(people, selected, presence);
     const liRows = (await Promise.all(people.runs.map((r) => apify().items<LinkedInRow>(r.ds, { fields: LINKEDIN_FIELDS })))).flat();
-    return { leads, selected, presence, plan, resolved: resolvePeople(selected, plan, liRows) };
+    return { leads, selected, presence, plan, resolved: resolvePeople(selected, plan, liRows), ai };
   }
 
   function planFor(people: Job, selected: Lead[], presence: Map<string, PresenceRow>): LinkedInPlan {
@@ -304,7 +333,28 @@ export function createServer(opts: ServerOptions): McpServer {
     return { companyUrls: plan.companies.map((c) => c.url), queries: plan.queries.map((q) => q.query), peoplePerCompany, resultsPerQuery };
   }
 
+  async function loadAnswers(job: Job): Promise<AnswerRow[]> {
+    const rows = (await Promise.all(job.runs.map((r) => apify().items<AnswerRow>(r.ds, { fields: ANSWER_FIELDS })))).flat();
+    return answersOf(rows);
+  }
+
   async function summarize(job: Job, d: Data): Promise<Json> {
+    if (job.kind === "ai_visibility") {
+      const presence = find(job, "presence");
+      const worth = [...d.ai!.rows.values()].filter((a) => a.opportunity > 0.5).length;
+      const n = Math.max(1, Math.min(25, worth, leftOutFirst(d.leads, d.ai!.rows).filter((l) => l.website).length));
+      return {
+        ...summarizeAi(d.leads, d.ai!.report, job.params),
+        next_steps: [
+          presence
+            ? { call: "find_decision_makers(job_id)", why: "who to contact at each business" }
+            : worth
+              ? { call: `check_presence(job_id, pick: ai_left_out, n: ${n})`, why: "contacts only for the businesses worth pitching: left out, and close to the named ones in rating and reviews", estimate_usd_about: cost(presenceEvents(n, 2.5), await priceOf("presence")) }
+              : { call: "check_presence(job_id)", why: "websites, business emails and social accounts", estimate_usd_about: cost(presenceEvents(Math.min(25, d.leads.filter((l) => l.website).length), 2.5), await priceOf("presence")) },
+          { call: "lead_sheet(job_id, focus: aeo_agency)", why: "free: who to pitch, with one sentence each" },
+        ],
+      };
+    }
     if (job.kind === "businesses") {
       const withSite = d.leads.filter((l) => l.website).length;
       const cats = new Map<string, number>();
@@ -318,11 +368,12 @@ export function createServer(opts: ServerOptions): McpServer {
         preview: d.leads.slice(0, 10).map((l) => ({ id: l.id, name: l.name, category: l.category, rating: l.rating, reviews: l.review_count, website: l.website, city: l.city })),
         next_steps: [
           { call: `check_presence(job_id, n: ${n})`, why: "websites, business emails, team, and the social accounts' activity", estimate_usd_about: est },
+          { call: "check_ai_visibility(job_id)", why: "optional: which of them ChatGPT and Google AI Mode name, and who is named instead (one price however long the list)", estimate_usd_at_most: cost(answersEvents({ engines: DEFAULT_ENGINES, runs: 2, prompts: 5 }), await priceOf("answers")) },
           { call: "lead_sheet(job_id)", why: "free: the businesses so far, as a list" },
         ],
       };
     }
-    const sheet = buildSheet(d.selected, d.presence, d.resolved, "b2b_sales");
+    const sheet = buildSheet(d.selected, d.presence, d.resolved, "b2b_sales", d.ai?.rows);
     if (job.kind === "presence") {
       const rows = [...(d.presence?.values() ?? [])];
       const plan = planLinkedIn(d.selected, d.presence!, { method: "both", seedsPerLead: 2 });
@@ -379,7 +430,8 @@ export function createServer(opts: ServerOptions): McpServer {
     const job = await decodeJob(jobId);
     await requireFinished(job);
     const d = await collect(job);
-    const rows = buildSheet(d.selected, d.presence, d.resolved, focus);
+    if (focus === "aeo_agency" && !d.ai) throw new Error("focus aeo_agency needs check_ai_visibility first.");
+    const rows = buildSheet(d.selected, d.presence, d.resolved, focus, d.ai?.rows);
     rows.sort((a, b) => b.lead_score - a.lead_score);
     return { job, rows };
   }
@@ -412,9 +464,11 @@ export function createServer(opts: ServerOptions): McpServer {
         const maps = cost(mapsEvents({ query: "", location: "", maxPlaces: n, requireWebsite: true, grid: grid ? { radiusKm: 10, cellKm: 2, maxCells: 25 } : undefined }, grid ? 1024 : 512), await priceOf("maps"));
         const presence = cost(presenceEvents(n, (platforms ?? PLATFORMS).length), await priceOf("presence"));
         const li = cost(linkedinEvents({ companyUrls: Array(Math.ceil(n * 0.2)).fill(""), queries: Array(Math.ceil(n * 2)).fill(""), peoplePerCompany: 4, resultsPerQuery: 3 }), await priceOf("linkedin"));
+        const ai = cost(answersEvents({ engines: DEFAULT_ENGINES, runs: 2, prompts: 5 }), await priceOf("answers"));
         return text({
           businesses: n,
           steps_usd_at_most: { find_businesses: maps, check_presence: presence, find_decision_makers: li },
+          optional_usd_at_most: { check_ai_visibility: ai },
           total_usd_at_most: Math.round((maps + presence + li) * 100) / 100,
           notes: [
             "upper bounds: each step is capped on Apify at its estimate; actual costs are usually lower (most businesses link 1-3 social accounts, LinkedIn searches return 0-3 people)",
@@ -495,6 +549,7 @@ export function createServer(opts: ServerOptions): McpServer {
         job_id: jobArg,
         n: z.number().int().min(1).max(500).optional().describe("How many businesses (default 25)."),
         pick: pickArg,
+        business_ids: z.array(z.string()).min(1).max(100).optional().describe("Exactly these businesses (ids from lead_sheet) instead of pick and n: use it when you have judged who fits, e.g. independents only."),
         min_reviews: z.number().int().min(0).optional().describe("For lowest_rated / fewest_reviews: only businesses with at least this many reviews (default 10)."),
         categories: z.array(z.string()).optional().describe("Only these categories (substring match, e.g. 'dentist')."),
         platforms: z.array(z.enum(PLATFORMS)).optional().describe("Default all four."),
@@ -505,15 +560,18 @@ export function createServer(opts: ServerOptions): McpServer {
       },
       annotations: { title: "Check websites and social presence", ...RUN_TOOL },
     },
-    ({ job_id, n, pick, min_reviews, categories, platforms, personal_emails, facebook_cadence, max_cost_usd, wait_s }) =>
+    ({ job_id, n, pick, business_ids, min_reviews, categories, platforms, personal_emails, facebook_cadence, max_cost_usd, wait_s }) =>
       guard(async () => {
         const base = await decodeJob(job_id);
         if (!find(base, "businesses") || find(base, "presence")) return fail("check_presence takes a businesses job (from find_businesses or import_businesses).");
         await requireFinished(base);
-        const params: Json = { n: n ?? 25, pick: pick ?? "first", min_reviews: min_reviews ?? 10, categories };
+        const params: Json = { n: n ?? 25, pick: pick ?? "first", min_reviews: min_reviews ?? 10, categories, ...(business_ids && { ids: [...new Set(business_ids)] }) };
         const leads = await loadLeads(find(base, "businesses")!);
+        const unknown = business_ids?.filter((id) => !leads.some((l) => l.id === id)) ?? [];
+        if (unknown.length) return fail(`Not in this job: ${unknown.slice(0, 5).join(", ")}.`);
         const pj: Job = { v: 1, kind: "presence", runs: [], params, createdAt: "", base };
-        const selected = selectFor(pj, leads);
+        if (pick === "ai_left_out" && !find(base, "ai_visibility")) return fail("pick ai_left_out needs a job from check_ai_visibility.");
+        const selected = selectFor(pj, leads, pick === "ai_left_out" ? await aiFor(base, leads) : null);
         if (!selected.length) return fail("No businesses with a website match these options.");
         const plats = (platforms ?? [...PLATFORMS]) as Platform[];
         const input = presenceInput(
@@ -521,6 +579,48 @@ export function createServer(opts: ServerOptions): McpServer {
           { platforms: plats, personalEmails: personal_emails ?? false, facebookCadence: facebook_cadence ?? false },
         );
         return startJob("presence", [{ actor: "presence", input, memoryMb: 512, role: "presence", events: presenceEvents(selected.length, plats.length) }], params, max_cost_usd, wait_s, base);
+      }),
+  );
+
+  server.registerTool(
+    "check_ai_visibility",
+    {
+      title: "Check AI visibility (ChatGPT, Google AI)",
+      description:
+        "Which businesses of a job ChatGPT and Google AI Mode name when people ask for this trade in this place, who is named instead, and the sites the engines read. Asks 5 questions twice per engine (20 answers); the price is the same however many businesses the job has. Starts an actor run; returns a job_id.",
+      inputSchema: {
+        job_id: z.string().describe("A job id with a businesses step (find_businesses, import_businesses, check_presence...)."),
+        niche: z.string().min(2).max(60).optional().describe("The trade as customers say it, e.g. 'roofer' (default: the find_businesses query)."),
+        location: z.string().min(2).max(80).optional().describe("The place asked about, e.g. 'Dallas, TX' (default: the find_businesses location)."),
+        areas: z.array(z.string().min(2).max(60)).max(3).optional().describe("Neighbourhoods to ask about (default: the two ZIP codes most of the businesses are in)."),
+        prompts: z.array(z.string().min(5).max(300)).min(1).max(10).optional().describe("Your own questions instead of the five built ones."),
+        engines: z.array(z.enum(AI_ENGINES)).min(1).optional().describe("Default chatgpt and google-ai-mode."),
+        runs: z.number().int().min(1).max(5).optional().describe("Times each question is asked (default 2: answers differ from one time to the next)."),
+        country: z.string().regex(/^[A-Za-z]{2}$/).optional().describe("Country to ask from, e.g. US (default: from the addresses)."),
+        max_cost_usd: maxCostArg,
+        wait_s: waitArg,
+      },
+      annotations: { title: "Check AI visibility (ChatGPT, Google AI)", ...RUN_TOOL },
+    },
+    ({ job_id, niche, location, areas, prompts, engines, runs, country, max_cost_usd, wait_s }) =>
+      guard(async () => {
+        const base = await decodeJob(job_id);
+        const bj = find(base, "businesses");
+        if (!bj) return fail("check_ai_visibility needs a job with businesses (from find_businesses or import_businesses).");
+        if (find(base, "ai_visibility")) return fail("This job already has AI visibility: use the job id from before it to ask again.");
+        await requireFinished(base);
+        const leads = await loadLeads(bj);
+        if (!leads.length) return fail("This job has no businesses.");
+        const trade = niche ?? (bj.params.query as string | undefined);
+        const place = location ?? (bj.params.location as string | undefined);
+        if (!trade || !place) return fail("Give niche and location, e.g. niche: 'roofer', location: 'Dallas, TX'.");
+        const plan = {
+          prompts: prompts ? [...new Set(prompts.map((p) => p.trim()))] : buildPrompts(trade, place, leads, areas),
+          engines: [...new Set(engines ?? DEFAULT_ENGINES)] as AiEngine[],
+          runs: runs ?? 2,
+          country: (country ?? countryOf(leads)).toUpperCase(),
+        };
+        return startJob("ai_visibility", [{ actor: "answers", input: answersInput(plan), memoryMb: 4096, role: "answers", events: answersEvents({ ...plan, prompts: plan.prompts.length }) }], { niche: trade, location: place, ...plan }, max_cost_usd, wait_s, base);
       }),
   );
 
@@ -543,7 +643,7 @@ export function createServer(opts: ServerOptions): McpServer {
     ({ job_id, method, people_per_company, results_per_search, seeds_per_business, max_cost_usd, wait_s }) =>
       guard(async () => {
         const base = await decodeJob(job_id);
-        if (base.kind !== "presence") return fail("find_decision_makers takes the job id check_presence returned.");
+        if (!find(base, "presence") || find(base, "people")) return fail("find_decision_makers takes the job id check_presence returned.");
         await requireFinished(base);
         const d = await collect(base);
         const params: Json = { method: method ?? "both", seeds_per_business: seeds_per_business ?? 2 };
@@ -618,7 +718,7 @@ export function createServer(opts: ServerOptions): McpServer {
         const { rows } = await sheetFor(job_id, "b2b_sales");
         const row = rows.find((r) => r.id === business_id);
         if (!row) return fail("No business with that id in this job.");
-        const scores = Object.fromEntries(FOCUSES.map((f) => [f, buildSheetScore(row, f)]));
+        const scores = Object.fromEntries(FOCUSES.filter((f) => f !== "aeo_agency" || row.ai).map((f) => [f, buildSheetScore(row, f)]));
         return text({ ...row, lead_score_by_focus: scores });
       }),
   );
@@ -687,5 +787,6 @@ function compactRow(r: SheetRow): Json {
     contactability: r.contactability,
     lead_score: r.lead_score,
     flags: r.flags,
+    ...(r.ai ? { ai: { status: r.ai.status, named_in: `${r.ai.named_in} of ${r.ai.answers}`, pitch_line: r.ai.pitch_line, evidence: r.ai.evidence } } : {}),
   };
 }

@@ -12,13 +12,29 @@ function csvCell(v: unknown): string {
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
+const AI_COLS = [
+  "ai_status", "ai_named_in", "ai_answers", "ai_named_rate", "ai_named_low", "ai_named_high", "ai_engines", "ai_cited_in",
+  "ai_top_competitor", "ai_top_competitor_named_in", "ai_sites_to_be_on", "ai_evidence_url", "ai_asked_at", "ai_pitch_line",
+];
+
+function aiCells(r: SheetRow): unknown[] {
+  const a = r.ai;
+  if (!a) return AI_COLS.map(() => null);
+  return [
+    a.status, a.named_in, a.answers, a.answers ? Math.round((1000 * a.named_in) / a.answers) / 1000 : null, a.ci95[0], a.ci95[1], a.engines.join(" "), a.cited_in,
+    a.top_competitor?.name, a.top_competitor?.named_in, a.sites_to_be_on.join(" "), a.evidence, a.asked_at, a.pitch_line,
+  ];
+}
+
 export function toCsv(rows: SheetRow[]): string {
+  const ai = rows.some((r) => r.ai); // the columns come only after check_ai_visibility
   const header = [
     "business_id", "name", "category", "address", "city", "phone", "website", "website_status",
     "email", "other_emails", "decision_maker", "decision_maker_role", "decision_maker_tier",
     "decision_maker_linkedin", "rating", "review_count",
     ...PLATFORM_COLS.flatMap((p) => [p, `${p}_followers`, `${p}_days_since_last_post`]),
     "presence_score", "contactability", "lead_score", "flags",
+    ...(ai ? AI_COLS : []),
   ];
   const lines = [header.join(",")];
   for (const r of rows) {
@@ -32,6 +48,7 @@ export function toCsv(rows: SheetRow[]): string {
         return [a?.url, a?.followers, a?.days_since_last_post];
       }),
       r.presence_score, r.contactability, r.lead_score, r.flags.join(" "),
+      ...(ai ? aiCells(r) : []),
     ];
     lines.push(cells.map(csvCell).join(","));
   }
@@ -54,7 +71,7 @@ export function toCypher(rows: SheetRow[]): string {
     out.push(
       `MERGE (b:Business {id: ${cy(r.id)}}) SET b.name = ${cy(r.name)}, b.category = ${cy(r.category)}, b.city = ${cy(r.city)}, ` +
         `b.website = ${cy(r.website)}, b.website_status = ${cy(r.website_status)}, b.rating = ${cy(r.rating)}, ` +
-        `b.presence_score = ${cy(r.presence_score)}, b.lead_score = ${cy(r.lead_score)};`,
+        `b.presence_score = ${cy(r.presence_score)}, b.lead_score = ${cy(r.lead_score)}${r.ai ? `, b.ai_status = ${cy(r.ai.status)}, b.ai_named_in = ${cy(r.ai.named_in)}, b.ai_answers = ${cy(r.ai.answers)}` : ""};`,
     );
     for (const [platform, a] of Object.entries(r.accounts)) {
       out.push(
