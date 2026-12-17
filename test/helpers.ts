@@ -76,6 +76,10 @@ export function fakeApify(): FakeApify {
         }
         return m[1] in state.records ? json(state.records[m[1]]) : json({ error: { message: "no record" } }, 404);
       }
+      if ((m = u.pathname.match(/^\/v2\/key-value-stores\/([^/]+~[^/]+)\/records\/(.+)$/))) {
+        const key = `${decodeURIComponent(m[1])}/${m[2]}`;
+        return key in state.records ? json(state.records[key]) : json({ error: { message: "no record" } }, 404);
+      }
       if (init?.method === "POST" && u.pathname === "/v2/datasets") {
         const id = `stored${Object.keys(state.datasets).length + 1}`;
         state.datasets[id] = [];

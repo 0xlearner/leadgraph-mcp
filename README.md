@@ -130,6 +130,11 @@ Same-name profiles in other cities are dropped. `decision_maker` is `yes` for ow
 
 Most businesses are left out of AI answers, so that alone says little. `strong_but_left_out` lists those rated and reviewed at least like the typical named one. Answers change from day to day: quote the count and the date ("named in 0 of 19 answers on December 16"), never "you're not in ChatGPT". `pitch_line` does that for each business, and stays empty when a match is unclear or fewer than 8 answers named anyone.
 
+**With [CiteScope](https://apify.com/nextgensda/citescope)** (a separate MCP server: citations, share of voice, content gaps):
+
+- Answers you already paid for there can be used here for free: `check_ai_visibility(job_id, reuse: "<CiteScope job_id or citescope-worker run id>")`. Only its ChatGPT and Google answers to questions about this trade in this city count; pass `prompts` to choose others. The answers keep their own date, which the pitch line states.
+- `lead_profile` gives the CiteScope `content_gaps` call for that business, with the questions, its site and its competitors filled in (about $0.33): which pages the engines cite, and where its own are missing.
+
 To pay for contacts only where there's a case: `check_ai_visibility` → `check_presence(pick: ai_left_out)` → `find_decision_makers` → `lead_sheet(focus: aeo_agency)`. Flags: `ai_left_out_but_strong`, `ai_names_a_weaker_competitor`, `ai_cites_but_does_not_name`, `ai_match_unclear`, `ai_other_trade`, `ai_group_location` (likely a branch of a larger group). To choose the businesses yourself, pass `check_presence(business_ids: [...])`. Worked examples: [family lawyers](examples/aeo-agency.md), [medical practices](examples/medical-billing-ai.md).
 
 A Maps search for "family lawyer" also returns criminal defence and injury firms. Being left out of answers about another trade is no case, so their Google categories are checked: `trade_fit` 1 or 0.9 does this trade, 0.5 is a sideline or can't be told, 0 is another trade (never picked, no pitch). Two offices of one firm are picked once. Exports get `ai_*` columns, with the competitor named most, the sites the engines read, and a link to a saved answer.

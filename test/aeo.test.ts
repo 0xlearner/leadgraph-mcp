@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { answerText, namedIn, type AnswerRow } from "../src/aeo/answers.js";
 import { matcher, matchNamed, maybeIn, mentionedIn, streetKey } from "../src/aeo/match.js";
+import { asksFor, auditCall, reusable } from "../src/aeo/handoff.js";
 import { aiRows, groupLocations, leftOutFirst } from "../src/aeo/pitch.js";
 import { buildPrompts, countryOf, densestZips } from "../src/aeo/prompts.js";
 import { tradeFit } from "../src/aeo/trade.js";
@@ -297,6 +298,52 @@ describe("check_ai_visibility", () => {
     const o = await t.call("lead_sheet", { job_id: q.body.job_id, focus: "aeo_agency" });
     expect(o.body.rows.map((r: any) => r.id).sort()).toEqual([...two].sort());
     expect((await t.call("check_presence", { job_id: v.body.job_id, business_ids: ["nope"] })).body.error).toMatch(/Not in this job: nope/);
+  });
+
+  it("reuses answers already paid for: a worker run, or a CiteScope job", async () => {
+    const b = await t.call("find_businesses", { query: "dentist", location: "Austin, TX" });
+    const q = (prompt: string, run: number, country = "US") => ({ ...row("google-ai-mode", CARDS), prompt, run, country });
+    const good = "best dentist in Austin, TX";
+    t.apify.datasets["ds-abcdefghij1234567"] = [...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => q(good, n)), q(good, 1, "GB"), q("best plumber in Austin", 1), { ...q(good, 1), engine: "perplexity" }];
+    t.apify.records["someone~citescope-jobs/job-0123456789ab"] = { id: "0123456789ab", run_id: "abcdefghij1234567" };
+    t.apify.records["someone~citescope-jobs/job-aaaaaaaaaaaa"] = { id: "aaaaaaaaaaaa", run_id: null };
+    for (const reuse of ["abcdefghij1234567", "0123456789ab"]) {
+      const v = await t.call("check_ai_visibility", { job_id: b.body.job_id, reuse });
+      expect(v.body).toMatchObject({ status: "SUCCEEDED", charged_usd: 0, reused: { answers: 8, questions: [good], questions_not_used: ["best plumber in Austin"] } });
+      expect(v.body.result.asked.engines).toEqual({ "google-ai-mode": { asked: 8, failed: 0, answers: 8 } });
+    }
+    expect(t.apify.started).toHaveLength(1); // only the Maps search
+    expect((await t.call("check_ai_visibility", { job_id: b.body.job_id, reuse: "aaaaaaaaaaaa" })).body.error).toMatch(/only Perplexity/);
+    expect((await t.call("check_ai_visibility", { job_id: b.body.job_id, reuse: "bbbbbbbbbbbb" })).body.error).toMatch(/No CiteScope job/);
+    const other = await t.call("check_ai_visibility", { job_id: b.body.job_id, reuse: "abcdefghij1234567", location: "Dallas, TX" });
+    expect(other.body.error).toMatch(/no ChatGPT or Google answers to questions about "dentist" in Dallas/);
+    const v = await t.call("check_ai_visibility", { job_id: b.body.job_id, reuse: "abcdefghij1234567" });
+    const s = await t.call("lead_sheet", { job_id: v.body.job_id, limit: 50 });
+    const site = s.body.rows.find((r: any) => r.website);
+    const audit = (await t.call("lead_profile", { job_id: v.body.job_id, business_id: site.id })).body.next_steps[0];
+    expect(audit).toMatchObject({ call: "content_gaps", arguments: { prompts: [good], country: "US" }, estimate_usd_about: 0.11 });
+    expect(audit.arguments.brand_domains).toHaveLength(1);
+  });
+
+  it("which stored questions count: this trade, this place, about no one business", () => {
+    const ok = (p: string, niche = "roofer") => asksFor(p, niche, "Springfield, TX", leads);
+    expect(ok("who is a good roofer near 70001, Springfield?")).toBe(true);
+    expect(ok("best roofing companies in Springfield")).toBe(true);
+    expect(ok("best roofer in Shelbyville")).toBe(false);
+    expect(ok("best plumber in Springfield")).toBe(false);
+    expect(ok("is Acme Roofing a good roofer in Springfield?")).toBe(false);
+    expect(ok("best family attorney in Springfield", "family lawyer")).toBe(true);
+    expect(ok("best family dentist in Springfield", "family lawyer")).toBe(false);
+    const rows = [row("chatgpt", CHAT), { ...row("chatgpt", CHAT), run: 2 }, row("google-ai-mode", CARDS)];
+    expect(reusable(rows, leads, "roofer", "Springfield, TX").runs).toBeNull(); // not each "twice"
+  });
+
+  it("the audit names rivals the way CiteScope reads them", () => {
+    const r = visibility(leads, Array.from({ length: 8 }, (_, i) => ({ ...row("chatgpt", CHAT), run: i + 1 })), "roofer", "Springfield, TX");
+    expect(auditCall(leads.find((l) => l.id === "strong")!, leads, r, { prompts: ["x"] })).toBeNull(); // no website
+    const a: any = auditCall(leads.find((l) => l.id === "globex1")!, leads, r, { prompts: ["x"], country: "US" });
+    expect(a.arguments.competitors).toContain("Acme Roofing (acmeroofing.test)");
+    expect(a.arguments.brand_domains).toEqual(["globex.test"]);
   });
 
   it("imported rows need the trade and place; the cost cap holds", async () => {
