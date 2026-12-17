@@ -287,6 +287,10 @@ export function createServer(opts: ServerOptions): McpServer {
 
   function selectFor(pj: Job, leads: Lead[], ai: Data["ai"]): Lead[] {
     const p = pj.params;
+    if (p.ids) {
+      const byId = new Map(leads.map((l) => [l.id, l]));
+      return (p.ids as string[]).map((id) => byId.get(id)!).filter((l) => l?.website);
+    }
     return pickLeads(p.pick === "ai_left_out" ? leftOutFirst(leads, ai?.rows ?? new Map()) : leads, {
       pick: (p.pick as LeadPick) ?? "first",
       n: Number(p.n ?? 25),
@@ -306,7 +310,7 @@ export function createServer(opts: ServerOptions): McpServer {
     let selected = selectFor(pj, leads, ai);
     const rows = (await Promise.all(pj.runs.map((r) => apify().items<PresenceRow>(r.ds, { fields: PRESENCE_FIELDS })))).flat();
     const presence = new Map(rows.map((r) => [r.businessId, r]));
-    if (pj.params.pick === "ai_left_out") {
+    if (pj.params.pick === "ai_left_out" && !pj.params.ids) {
       // what the run checked, not what today's rules would pick: job ids outlive releases
       const checked = new Map([...presence.keys()].map((id, i) => [id, i]));
       selected = leads.filter((l) => checked.has(l.id)).sort((a, b) => checked.get(a.id)! - checked.get(b.id)!);
@@ -545,6 +549,7 @@ export function createServer(opts: ServerOptions): McpServer {
         job_id: jobArg,
         n: z.number().int().min(1).max(500).optional().describe("How many businesses (default 25)."),
         pick: pickArg,
+        business_ids: z.array(z.string()).min(1).max(100).optional().describe("Exactly these businesses (ids from lead_sheet) instead of pick and n: use it when you have judged who fits, e.g. independents only."),
         min_reviews: z.number().int().min(0).optional().describe("For lowest_rated / fewest_reviews: only businesses with at least this many reviews (default 10)."),
         categories: z.array(z.string()).optional().describe("Only these categories (substring match, e.g. 'dentist')."),
         platforms: z.array(z.enum(PLATFORMS)).optional().describe("Default all four."),
@@ -555,13 +560,15 @@ export function createServer(opts: ServerOptions): McpServer {
       },
       annotations: { title: "Check websites and social presence", ...RUN_TOOL },
     },
-    ({ job_id, n, pick, min_reviews, categories, platforms, personal_emails, facebook_cadence, max_cost_usd, wait_s }) =>
+    ({ job_id, n, pick, business_ids, min_reviews, categories, platforms, personal_emails, facebook_cadence, max_cost_usd, wait_s }) =>
       guard(async () => {
         const base = await decodeJob(job_id);
         if (!find(base, "businesses") || find(base, "presence")) return fail("check_presence takes a businesses job (from find_businesses or import_businesses).");
         await requireFinished(base);
-        const params: Json = { n: n ?? 25, pick: pick ?? "first", min_reviews: min_reviews ?? 10, categories };
+        const params: Json = { n: n ?? 25, pick: pick ?? "first", min_reviews: min_reviews ?? 10, categories, ...(business_ids && { ids: [...new Set(business_ids)] }) };
         const leads = await loadLeads(find(base, "businesses")!);
+        const unknown = business_ids?.filter((id) => !leads.some((l) => l.id === id)) ?? [];
+        if (unknown.length) return fail(`Not in this job: ${unknown.slice(0, 5).join(", ")}.`);
         const pj: Job = { v: 1, kind: "presence", runs: [], params, createdAt: "", base };
         if (pick === "ai_left_out" && !find(base, "ai_visibility")) return fail("pick ai_left_out needs a job from check_ai_visibility.");
         const selected = selectFor(pj, leads, pick === "ai_left_out" ? await aiFor(base, leads) : null);

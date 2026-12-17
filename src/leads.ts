@@ -157,9 +157,9 @@ export function pickLeads(
 const LEGAL = /\b(p\.?l\.?l\.?c\.?|l\.?l\.?c\.?|l\.?l\.?p\.?|p\.?c\.?|p\.?a\.?|inc\.?|ltd\.?|chartered|corp\.?|co\.)$/i;
 const CREDENTIAL = /,?\s*\b(dds|d\.d\.s\.?|dmd|d\.m\.d\.?|md|m\.d\.|do|dvm|od|dc|esq\.?|jd|j\.d\.|cpa|ms|msd|fagd|phd)\b\.?/gi;
 
-/** The business name as people write it: before "|", ":" or " - ", no legal suffix. */
+/** The business name as people write it: before "|", ":", ";" or " - ", no legal suffix. */
 export function coreName(name: string): string {
-  let n = name.split(/\s+[|:–—]\s+|\s+-\s+/)[0].trim();
+  let n = name.split(/\s+[|:–—]\s+|\s+-\s+|;\s+/)[0].trim();
   for (let i = 0; i < 3; i++) n = n.replace(/[,\s]+$/, "").replace(LEGAL, "").trim();
   return n.replace(/[,\s]+$/, "");
 }

@@ -77,6 +77,9 @@ export function presenceScore(row: PresenceRow, use: Record<string, number>): nu
 const TIER_VALUE: Record<string, number> = { verified: 1, probable: 0.7, possible: 0 };
 
 /** contactability 0-100: a business email (50), a phone (20), a decision-maker (30 x tier). */
+/** "mailto:%20info@acme.test" on a site comes as "%20info@acme.test". */
+export const cleanEmail = (a: string) => a.replace(/%20/g, " ").trim();
+
 export function contactability(emails: SheetRow["emails"], phone: string | null, dm: Person | null): number {
   return Math.round(50 * (emails.length ? 1 : 0) + 20 * (phone ? 1 : 0) + 30 * (dm ? TIER_VALUE[dm.tier] : 0));
 }
@@ -157,7 +160,7 @@ export function buildSheet(
     const p = presence?.get(lead.id) ?? null;
     const people = resolved?.people.get(lead.id) ?? [];
     const dm = bestDecisionMaker(people);
-    const emails = (p?.emails ?? []).map((e) => ({ address: e.address, kind: e.kind, source: e.source }));
+    const emails = (p?.emails ?? []).map((e) => ({ address: cleanEmail(e.address), kind: e.kind, source: e.source }));
     const phone = lead.phone ?? p?.phones?.[0] ?? null;
     const accounts: SheetRow["accounts"] = {};
     for (const a of p?.accounts ?? []) {

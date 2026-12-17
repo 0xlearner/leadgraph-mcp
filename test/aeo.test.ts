@@ -2,13 +2,13 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { answerText, namedIn, type AnswerRow } from "../src/aeo/answers.js";
 import { matcher, matchNamed, maybeIn, mentionedIn, streetKey } from "../src/aeo/match.js";
-import { aiRows, leftOutFirst } from "../src/aeo/pitch.js";
+import { aiRows, groupLocations, leftOutFirst } from "../src/aeo/pitch.js";
 import { buildPrompts, countryOf, densestZips } from "../src/aeo/prompts.js";
 import { tradeFit } from "../src/aeo/trade.js";
 import { strongLeftOut, visibility, wilson } from "../src/aeo/visibility.js";
 import { fromPlaces, type Lead } from "../src/leads.js";
 import { toCsv } from "../src/export.js";
-import { buildSheet } from "../src/score.js";
+import { buildSheet, cleanEmail } from "../src/score.js";
 import { connect } from "./helpers.js";
 
 // Made-up businesses in the shapes the engines use.
@@ -153,7 +153,7 @@ describe("who to pitch", () => {
 
   it("the pitch says counts, engines and the date", () => {
     expect(ai.get("strong")!.pitch_line).toBe(
-      'On December 16, 2026 we asked ChatGPT and Google AI Mode 2 questions like "best roofer in Springfield, TX", 4 times each. Of the 8 answers that named businesses, none named Initech Roofing; 4 named Acme Roofing (4.9 stars from 412 Google reviews; Initech Roofing has 5.0 stars from 900).',
+      'On December 16, 2026 we asked ChatGPT and Google AI Mode 2 questions like "best roofer in Springfield, TX", 4 times each. Of the 8 answers that named businesses, none named Initech Roofing; at least 4 named Acme Roofing (4.9 stars from 412 Google reviews; Initech Roofing has 5.0 stars from 900).',
     );
     expect(ai.get("strong")!.evidence).toBe("https://shots.test/1"); // the answer that names the competitor
   });
@@ -174,6 +174,42 @@ describe("who to pitch", () => {
   it("people: initials, and a surname in a firm's name", () => {
     const m = matcher(fromPlaces([place("k", "Kramer B. Newmark", "1 A St"), place("d", "Elaine Peterman", "2 A St"), place("o", "Jackie Chiles", "3 A St")] as any), "family lawyer", "Springfield, TX");
     expect(maybeIn(m, "such as Kramer Newmark, and Pitt & Peterman for appeals", new Set()).map((k) => k.lead.id)).toEqual(["k", "d"]);
+  });
+
+  it("two businesses in one building stay two", () => {
+    const docs = fromPlaces([place("gh", "Lakeside Heights Family Clinic", "1 Oak St", { phone: "+1 555-010-0301" })] as any);
+    const m = matcher(docs, "family doctor", "Springfield, TX");
+    const e = (name: string, phone: string | null = null) => ({ name, address: "1 Oak St", phone, rating: null, reviews: null, hosts: [] });
+    expect(matchNamed(m, e("Memorial Medical Group Lakeside")).filter((x) => x.tier !== "unclear")).toEqual([]);
+    expect(matchNamed(m, e("Lakeside Heights Clinic"))[0].tier).toBe("certain");
+    const two = "## 1. **Dr. Jane Roe, MD**\n5 Elm St\n**Phone:** (555) 010-0401\n\n## 2. **Dr. Max Poe, MD**\n5 Elm St\n**Phone:** (555) 010-0402";
+    const v = visibility(docs, [row("chatgpt", two)], "family doctor", "Springfield, TX");
+    expect(v.winners.map((w) => w.name)).toEqual(["Dr. Jane Roe, MD", "Dr. Max Poe, MD"]);
+  });
+
+  it("a listing called just \"Family Medicine\" isn't named by every answer about family medicine", () => {
+    const docs = fromPlaces([place("fm", "Family Medicine", "1 Oak St"), place("roe", "Jane Roe MD", "2 Oak St")] as any);
+    const m = matcher(docs, "family doctor", "Springfield, TX");
+    expect(mentionedIn(m, "Several Family Medicine doctors are near you.", new Set()).filter((x) => x.tier !== "unclear")).toEqual([]);
+  });
+
+  it("compares figures only with businesses on the list: the answers' own numbers disagree", () => {
+    const off = aiRows(leads, visibility(leads, Array.from({ length: 8 }, () => row("chatgpt", "## 1. **Vandelay Roofing**\n**Phone:** (555) 010-0099\n★ 4.0/5 · 25 reviews")), "roofer", "Springfield, TX"), { prompts: ["x"], runs: 1 }).get("strong")!;
+    expect(off.top_competitor?.name).toBe("Vandelay Roofing");
+    expect(off.weaker_competitor).toBeNull();
+    expect(off.pitch_line).not.toMatch(/Google reviews/);
+  });
+
+  it("an answer that names an unsure branch still counts as naming a business", () => {
+    const v = visibility(leads, [row("google-ai-mode", "Several roofers work here, including Globex Roofing, which is open on Monday."), row("google-ai-mode", "It depends on your needs.")], "roofer", "Springfield, TX");
+    expect(v).toMatchObject({ answers: 1, without_businesses: 1 });
+  });
+
+  it("a stray %20 in a site's mail link isn't part of the address", () => expect(cleanEmail("%20info@acme.test")).toBe("info@acme.test"));
+
+  it("a page of a bigger site is likely a group's branch", () => {
+    const g = fromPlaces([place("a", "North Clinic", "1 A St", { website: "https://bighealth.test/locations/north" }), place("b", "Jane Roe MD", "2 A St", { website: "https://janeroe.test/contact" }), place("c", "Own Site", "3 A St", { website: "https://own.test/" })] as any);
+    expect([...groupLocations(g)]).toEqual(["a"]);
   });
 
   it("another trade is no case, and two offices of a firm are one", () => {
@@ -253,6 +289,14 @@ describe("check_ai_visibility", () => {
     const s = await t.call("lead_sheet", { job_id: p.body.job_id, focus: "aeo_agency" });
     expect(s.body.rows.map((r: any) => r.id).sort()).toEqual(picked.slice(0, 2).sort());
     expect(s.body.rows[0].ai).toMatchObject({ status: "left_out", named_in: "0 of 8" });
+    // or exactly the ones someone chose
+    const two = picked.slice(1, 3).reverse();
+    const q = await t.call("check_presence", { job_id: v.body.job_id, business_ids: two });
+    expect(t.apify.started[3].input.businesses.map((x: any) => x.id)).toEqual(two);
+    t.apify.datasets["ds-run4"] = two.map((businessId: string) => ({ businessId, website: { status: "ok" } }));
+    const o = await t.call("lead_sheet", { job_id: q.body.job_id, focus: "aeo_agency" });
+    expect(o.body.rows.map((r: any) => r.id).sort()).toEqual([...two].sort());
+    expect((await t.call("check_presence", { job_id: v.body.job_id, business_ids: ["nope"] })).body.error).toMatch(/Not in this job: nope/);
   });
 
   it("imported rows need the trade and place; the cost cap holds", async () => {

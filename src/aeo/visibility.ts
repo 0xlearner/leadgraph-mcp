@@ -60,7 +60,8 @@ function sameNamed(a: Named, b: Named): boolean {
   const sb = streetKey(b.address);
   if (normName(a.name) === normName(b.name)) return !sa || !sb || sa === sb;
   const [x, y] = [normName(a.name), normName(b.name)].sort((p, q) => p.length - q.length);
-  return !!sa && sa === sb && (y.includes(x) || x.split(" ")[0] === y.split(" ")[0]);
+  const first = (s: string) => s.replace(/^(?:dr|the) /, "").split(" ")[0]; // two doctors in one building both start with "Dr."
+  return !!sa && sa === sb && (y.includes(x) || first(x) === first(y));
 }
 
 export function visibility(leads: Lead[], rows: AnswerRow[], niche: string, place: string): Report {
@@ -92,6 +93,7 @@ export function visibility(leads: Lead[], rows: AnswerRow[], niche: string, plac
       if (!had || order.indexOf(t) < order.indexOf(had)) tiers.set(id, t);
     };
     const here: { entry: Named; id: string | null }[] = [];
+    let branch = false; // names a business, only not surely which one on the list
     for (const e of entries) {
       const found = matchNamed(m, e);
       for (const f of found) better(f.known.lead.id, f.tier);
@@ -105,10 +107,11 @@ export function visibility(leads: Lead[], rows: AnswerRow[], niche: string, plac
     const sure = new Set([...tiers].filter(([, t]) => t !== "unclear").map(([id]) => id));
     for (const f of mentionedIn(m, answerText(row), sure)) {
       better(f.known.lead.id, f.tier);
+      if (f.tier === "unclear" && f.known.own.size) branch = true;
       if (f.tier !== "unclear") here.push({ entry: { name: f.known.lead.name, address: null, phone: null, rating: null, reviews: null, hosts: [] }, id: f.known.lead.id });
     }
     for (const k of maybeIn(m, answerText(row), new Set(tiers.keys()))) better(k.lead.id, "unclear");
-    if (!here.length) {
+    if (!here.length && !branch) {
       without++;
       continue;
     }

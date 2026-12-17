@@ -20,7 +20,9 @@ const FILLER = new Set(["the", "and", "of", "at", "in", "for", "by", "a", "llc",
 const PLACE_WORDS = new Set(["north", "south", "east", "west", "northwest", "northeast", "southwest", "southeast", "central", "downtown", "midtown", "greater", "metro", "city", "local", "best", "top", "pro", "pros", "quality", "affordable", "emergency", "modern", "professional", "premier", "advanced",
   // what a trade does, in names and in every answer
   "commercial", "residential", "repair", "repairs", "replacement", "installation", "restoration", "remodeling", "renovation", "renovations", "contracting", "systems", "metal", "flat", "home",
-  "plumbing", "plumber", "plumbers", "drain", "sewer", "heating", "cooling", "air", "conditioning", "hvac", "electric", "electrical", "electrician", "electricians", "cleaning", "landscaping", "painting", "auto"]);
+  "plumbing", "plumber", "plumbers", "drain", "sewer", "heating", "cooling", "air", "conditioning", "hvac", "electric", "electrical", "electrician", "electricians", "cleaning", "landscaping", "painting", "auto",
+  // "Family Medicine", a listing in Houston, was "named" in 20 of 20 answers
+  "medicine", "medical", "health", "healthcare", "primary", "doctor", "doctors", "physician", "physicians", "wellness"]);
 const DIRECTION = new Set(["n", "s", "e", "w", "ne", "nw", "se", "sw", "north", "south", "east", "west", "interstate", "i", "ih", "hwy", "highway", "us", "ranch", "rd", "county", "cr", "fm", "state", "sr", "the"]);
 
 export const normName = (s: string) =>
@@ -94,6 +96,13 @@ export interface Match {
   tier: Tier;
 }
 
+/**
+ * One shared word and one building aren't enough ("Memorial Medical Group
+ * Greater Heights" is not "Greater Heights Family Clinic"): it has to be the first
+ * word of their own in both.
+ */
+const sameStart = (a: Set<string>, b: Set<string>) => Math.min(a.size, b.size) !== 1 || [...a][0] === [...b][0];
+
 /** The businesses on the list this entry can be; at most one certain or probable. */
 export function matchNamed(m: Matcher, e: Named): Match[] {
   const n = { norm: normName(coreName(e.name)), ...m.ownWords(coreName(e.name)) };
@@ -101,8 +110,8 @@ export function matchNamed(m: Matcher, e: Named): Match[] {
   const phone = digits(e.phone);
   const fits = m.known.map((k) => ({ k, fit: nameFit(k, n) })).filter((x) => x.fit);
   const certain = fits.filter(
-    ({ k }) =>
-      (street && street === k.street) ||
+    ({ k, fit }) =>
+      (street && street === k.street && (fit === "same" || sameStart(k.own, n.own))) ||
       (phone.length >= 8 && phone === k.phone) ||
       (k.domain && e.hosts.some((h) => h === k.domain || h.endsWith(`.${k.domain}`))) ||
       ((e.reviews ?? 0) >= 20 && e.reviews === k.lead.review_count && e.rating === k.lead.rating),
