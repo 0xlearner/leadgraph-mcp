@@ -81,11 +81,14 @@ export function auditCall(lead: Lead, leads: Lead[], report: Report, params: Rec
     .slice(0, 5)
     .map((w) => (site(w.id) ? `${plain(w.name)} (${site(w.id)})` : plain(w.name)));
   const prompts = params.prompts as string[];
+  // on Apify CiteScope can read its own jobs, not runs leadgraph started
+  const job = params.citescope_job as string | undefined;
+  const about = { prompts, brand_name: own, brand_domains: [lead.domain], competitors: rivals, country: params.country ?? "US" };
   return {
     call: "content_gaps",
     server: "CiteScope (https://apify.com/nextgensda/citescope), a separate MCP server",
     why: "which kinds of pages the engines cite for these questions, and where this business's own pages are missing: what to fix, for the pitch",
-    arguments: { prompts, brand_name: own, brand_domains: [lead.domain], competitors: rivals, engines: AUDIT_ENGINES, country: params.country ?? "US" },
-    estimate_usd_about: Math.round((prompts.length * USD_PER_QUESTION + USD_REPORT) * 100) / 100,
+    arguments: job ? { ...about, reuse: job } : { ...about, engines: AUDIT_ENGINES },
+    estimate_usd_about: job ? USD_REPORT : Math.round((prompts.length * USD_PER_QUESTION + USD_REPORT) * 100) / 100,
   };
 }

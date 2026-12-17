@@ -323,6 +323,12 @@ describe("check_ai_visibility", () => {
     const audit = (await t.call("lead_profile", { job_id: v.body.job_id, business_id: site.id })).body.next_steps[0];
     expect(audit).toMatchObject({ call: "content_gaps", arguments: { prompts: [good], country: "US" }, estimate_usd_about: 0.11 });
     expect(audit.arguments.brand_domains).toHaveLength(1);
+    expect(audit.arguments.reuse).toBeUndefined(); // CiteScope can't read another actor's run
+    // answers from a CiteScope job: the audit works on the same ones
+    const w = await t.call("check_ai_visibility", { job_id: b.body.job_id, reuse: "0123456789ab" });
+    const cheap = (await t.call("lead_profile", { job_id: w.body.job_id, business_id: site.id })).body.next_steps[0];
+    expect(cheap).toMatchObject({ arguments: { prompts: [good], reuse: "0123456789ab", country: "US" }, estimate_usd_about: 0.05 });
+    expect(cheap.arguments.engines).toBeUndefined();
   });
 
   it("which stored questions count: this trade, this place, about no one business", () => {
