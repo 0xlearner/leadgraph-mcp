@@ -38,7 +38,7 @@ function day(iso: string | null): string | null {
   return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : null;
 }
 
-const LOCATION_PAGE = /\/(?:locations?|find-a-[\w-]+|service-areas?|clinics?|venues?|our-providers|providers?|physicians?|doctors?|pcg|branch(?:es)?|stores?)\/[^/?#]/i;
+const LOCATION_PAGE = /\/(?:(?:[\w-]+-)?locations?|find-a-[\w-]+|service-areas?|clinics?|venues?|our-providers|providers?|physicians?|(?:our-?)?doctors?|pcg|branch(?:es)?|stores?)\/[^/?#]/i;
 
 /**
  * Likely a branch of a larger group, where nobody local decides: its website is
