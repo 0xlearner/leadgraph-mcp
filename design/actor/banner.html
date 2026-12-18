@@ -1,0 +1,73 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  /* Same family as the AI Visibility Tracker's banner. Numbers from a live run
+     (2026-12-16, family lawyers in Phoenix): 18 answers that named firms. */
+  :root { --page:#0d0d0d; --surface:#1a1a19; --ink:#f0efec; --ink-2:#c3c2b7; --muted:#898781;
+          --grid:#2c2c2a; --accent:#d95926; --accent-soft:rgba(217,89,38,.32); --other:#6f6e69;
+          --other-soft:rgba(240,239,236,.12); --ring:rgba(255,255,255,.10); }
+  * { box-sizing:border-box; margin:0; }
+  body { width:1200px; height:630px; background:var(--page); color:var(--ink);
+         font-family:"Noto Sans","DejaVu Sans",sans-serif; display:flex; padding:40px 44px; gap:36px; }
+  .left { width:400px; display:flex; flex-direction:column; justify-content:center; }
+  .mark { display:flex; align-items:center; gap:14px; }
+  .mark img { width:56px; height:56px; }
+  .mark .name { font-size:27px; font-weight:700; letter-spacing:-.3px; line-height:1.15; }
+  h1 { font-size:34px; line-height:1.18; font-weight:700; margin-top:34px; letter-spacing:-.4px; }
+  h1 em { font-style:normal; color:var(--accent); }
+  p.sub { color:var(--ink-2); font-size:17px; line-height:1.45; margin-top:16px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:28px; }
+  .chip { border:1px solid var(--ring); border-radius:999px; padding:6px 12px; font-size:14px; color:var(--ink-2); }
+  .right { flex:1; display:flex; flex-direction:column; gap:16px; justify-content:center; }
+  .card { background:var(--surface); border-radius:16px; padding:22px 24px; border:1px solid var(--ring); }
+  .card h2 { font-size:16px; font-weight:600; color:var(--ink-2); }
+  .card h2 b { color:var(--ink); }
+  .card .note { font-size:13px; color:var(--muted); margin-top:4px; }
+  .rows { margin-top:16px; display:flex; flex-direction:column; gap:11px; }
+  .row { display:grid; grid-template-columns:118px 1fr 52px; align-items:center; gap:12px; font-size:15px; }
+  .row .b { color:var(--ink-2); }
+  .row.you .b { color:var(--accent); font-weight:700; }
+  .track { position:relative; height:16px; border-radius:8px; background:#232321; }
+  .ci { position:absolute; top:3px; height:10px; border-radius:5px; background:var(--other-soft); }
+  .pt { position:absolute; top:0; width:5px; height:16px; margin-left:-2.5px; border-radius:2px; background:var(--other); }
+  .you .ci { background:var(--accent-soft); } .you .pt { background:var(--accent); }
+  .row .v { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
+  .axis { display:grid; grid-template-columns:118px 1fr 52px; gap:12px; font-size:12px; color:var(--muted); margin-top:4px; }
+  .axis span { display:flex; justify-content:space-between; }
+  .pitch { display:flex; gap:16px; }
+  .pitch .big { font-size:40px; font-weight:700; line-height:1; }
+  .pitch .big small { display:block; font-size:13px; font-weight:500; color:var(--muted); margin-top:6px; }
+  .pitch ul { list-style:none; padding:0; font-size:14px; color:var(--ink-2); display:flex; flex-direction:column; gap:6px; }
+  .pitch li b { color:var(--ink); font-weight:600; }
+  .row, .axis { grid-template-columns:74px 104px 1fr 66px; }
+  .row .g { color:var(--muted); font-size:14px; } .row.you .g { color:var(--ink-2); }
+  .bar { position:absolute; inset:0 auto 0 0; border-radius:8px; background:var(--other); }
+  .you .track { background:transparent; border:1.5px dashed var(--accent); } .you .v { color:var(--accent); }
+  .q { font-size:16px; line-height:1.5; color:var(--ink-2); } .q b { color:var(--ink); }
+  .tag { font-size:13px; color:var(--muted); margin-bottom:8px; }
+</style></head>
+<body>
+  <div class="left">
+    <div class="mark"><img src="icon-mark.svg"><div class="name">Local AI<br>Visibility Leads</div></div>
+    <h1>Good businesses that AI answers <em>leave out</em></h1>
+    <p class="sub">A trade and a city in. Who ChatGPT names, who it leaves out, and who to pitch, with contacts.</p>
+    <div class="chips"><span class="chip">ChatGPT</span><span class="chip">Google AI Mode</span><span class="chip">Google Maps</span></div>
+  </div>
+  <div class="right">
+    <div class="card">
+      <h2>"Best <b>family lawyer</b> in Phoenix, AZ"</h2>
+      <div class="note">Google rating and reviews, and how many AI answers name the firm</div>
+      <div class="rows">
+<div class="row"><span class="b">Firm A</span><span class="g">5.0★ (1,023)</span><div class="track"><span class="bar" style="width:72.2%"></span></div><span class="v">13 of 18</span></div>
+<div class="row"><span class="b">Firm B</span><span class="g">4.8★ (560)</span><div class="track"><span class="bar" style="width:50.0%"></span></div><span class="v">9 of 18</span></div>
+<div class="row"><span class="b">Firm C</span><span class="g">4.8★ (49)</span><div class="track"><span class="bar" style="width:44.4%"></span></div><span class="v">8 of 18</span></div>
+<div class="row"><span class="b">Firm D</span><span class="g">4.3★ (47)</span><div class="track"><span class="bar" style="width:22.2%"></span></div><span class="v">4 of 18</span></div>
+<div class="row you"><span class="b">Left out</span><span class="g">4.9★ (90)</span><div class="track"><span class="bar" style="width:0.0%"></span></div><span class="v">0 of 18</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="tag">Your opening line</div>
+      <div class="q">“Of the 18 answers that named businesses, <b>none named you</b>; at least 8 named Firm C, 4.8 stars from 49 reviews. You have <b>4.9 from 90</b>.”</div>
+    </div>
+  </div>
+</body></html>

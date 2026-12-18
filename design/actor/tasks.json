@@ -1,0 +1,47 @@
+[
+ {
+  "name": "ai-visibility-leads-family-lawyers-phoenix",
+  "title": "Family lawyers in Phoenix that AI answers leave out",
+  "description": "Which family lawyers ChatGPT and Google AI Mode name in Phoenix, which well-rated firms they leave out, and who is named instead, with one pitch sentence and contact details for the best cases. Change the trade or city for your own market.",
+  "seoTitle": "Law Firms ChatGPT Leaves Out: AEO Leads in Phoenix",
+  "seoDescription": "Find well-rated family law firms ChatGPT and Google AI Mode don't name, who they name instead, and contacts to pitch AEO or GEO services.",
+  "input": {
+   "niche": "family lawyer",
+   "location": "Phoenix, AZ",
+   "maxBusinesses": 50,
+   "maxContacts": 5,
+   "decisionMakers": false,
+   "maxCostUsd": 1
+  }
+ },
+ {
+  "name": "ai-visibility-leads-roofers-dallas",
+  "title": "Roofers in Dallas that AI answers leave out",
+  "description": "Which roofers ChatGPT and Google AI Mode recommend in Dallas, the well-reviewed ones they leave out, and the sites the engines read. For agencies selling AEO, GEO or local SEO to home service companies.",
+  "seoTitle": "Roofers ChatGPT Doesn't Name: AI Visibility Leads",
+  "seoDescription": "Roofing companies in Dallas left out of ChatGPT and Google AI answers, with competitors named instead, emails, phones and a pitch line.",
+  "input": {
+   "niche": "roofer",
+   "location": "Dallas, TX",
+   "maxBusinesses": 50,
+   "maxContacts": 5,
+   "decisionMakers": false,
+   "maxCostUsd": 1
+  }
+ },
+ {
+  "name": "ai-visibility-leads-family-doctors-houston",
+  "title": "Family medicine practices in Houston AI leaves out",
+  "description": "Independent family medicine practices in Houston that ChatGPT and Google AI Mode don't name although their ratings match the ones named. For healthcare marketing and medical billing companies looking for a reason to call.",
+  "seoTitle": "Medical Practice Leads: Doctors AI Answers Leave Out",
+  "seoDescription": "Independent family medicine practices missing from ChatGPT and Google AI answers, with ratings, phones, emails and who AI names instead.",
+  "input": {
+   "niche": "family doctor",
+   "location": "Houston, TX",
+   "maxBusinesses": 50,
+   "maxContacts": 5,
+   "decisionMakers": false,
+   "maxCostUsd": 1
+  }
+ }
+]
