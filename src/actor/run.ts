@@ -41,6 +41,7 @@ export interface Config {
   maxBusinesses: number;
   maxContacts: number;
   decisionMakers: boolean;
+  includeGroups: boolean;
   engines: AiEngine[];
   runs: number;
   questions: string[];
@@ -48,8 +49,8 @@ export interface Config {
   maxCostUsd: number;
 }
 
-/** A case worth paying contact lookups for: left out, with a fair part of the named businesses' rating and reviews. */
-export const WORTH = 0.4;
+/** The weakest case still worth a contact lookup: rated about as well as the named ones, with a sixth of their reviews. Best cases go first. */
+export const WORTH = 0.15;
 const WRAP_UP_MS = 120_000;
 
 function int(v: unknown, name: string, dflt: number, min: number, max: number): number {
@@ -82,6 +83,7 @@ export function parseInput(raw: unknown): Config {
     maxBusinesses: int(i.maxBusinesses, "maxBusinesses", 50, 10, 300),
     maxContacts: int(i.maxContacts, "maxContacts", 10, 0, 100),
     decisionMakers: i.decisionMakers !== false,
+    includeGroups: i.includeGroups === true,
     engines: engines as AiEngine[],
     runs: int(i.runsPerQuestion, "runsPerQuestion", 2, 1, 5),
     questions,
@@ -107,10 +109,10 @@ export interface Outcome {
 
 const worth = (r: SheetRow) => r.ai?.status === "left_out" && r.ai.opportunity >= WORTH;
 
-/** The ones worth pitching, one row per company: two offices share a phone or a website. Keeps the first. */
-export function toPitch(rows: SheetRow[]): SheetRow[] {
+/** The ones worth pitching, one row per company: two offices share a phone or a website. Keeps the first. Branches of a larger group only if asked: nobody there decides. */
+export function toPitch(rows: SheetRow[], groups = false): SheetRow[] {
   const seen = new Set<string>();
-  return rows.filter(worth).filter((r) => {
+  return rows.filter((r) => worth(r) && (groups || !r.flags.includes("ai_group_location"))).filter((r) => {
     const keys = [r.phone?.replace(/\D/g, "").slice(-9), hostOf(r.website ?? "")].filter((k): k is string => !!k);
     if (keys.some((k) => seen.has(k))) return false;
     for (const k of keys) seen.add(k);
@@ -234,18 +236,19 @@ export async function run(p: Platform): Promise<Outcome> {
 
   // contacts only for the ones worth pitching
   let checked: SheetRow[] = [];
-  const cases = toPitch(all).filter((r) => r.website).length;
-  const n = Math.min(config.maxContacts, cases);
-  if (enough && !cases) {
+  const comparable = enough && !!asked.result.typical_named_business; // else nobody can be called as good as the named ones
+  const cases = (comparable ? toPitch(all, config.includeGroups) : []).filter((r) => r.website); // best first: the sheet is sorted by score
+  const picked = cases.slice(0, config.maxContacts).map((r) => r.id);
+  if (enough && !cases.length) {
     notes.push(
       asked.result.typical_named_business
-        ? "No business was both left out and about as strong as the ones the answers name, so no contacts were looked up."
+        ? "No independent business was both left out and rated about as well as the ones the answers name, so no contacts were looked up."
         : "The answers name fewer than 3 of these businesses, too few to compare the others with, so no contacts were looked up. Compare more businesses, or ask about a larger place.",
     );
   }
-  if (n) {
+  if (picked.length) {
     try {
-      const presence = await step("presence", "check_presence", { job_id: asked.job, pick: "ai_left_out", n }, `Reading the websites of ${n} businesses AI leaves out`);
+      const presence = await step("presence", "check_presence", { job_id: asked.job, business_ids: picked }, `Reading the websites of ${picked.length} business${picked.length > 1 ? "es" : ""} AI leaves out`);
       checked = await sheet(presence.job);
       if (config.decisionMakers) {
         const people = await step("people", "find_decision_makers", { job_id: presence.job }, "Looking for who runs them");
@@ -256,9 +259,18 @@ export async function run(p: Platform): Promise<Outcome> {
     }
   }
 
+  // Apify books a run's last charges a little after it ends: read them again
+  await new Promise((s) => setTimeout(s, (p.pollSecs ?? 15) * 1000));
+  await Promise.all(
+    Object.entries(state.jobs).map(async ([name, job]) => {
+      const usd = (await call("job_status", { job_id: job, wait_s: 0 })).body.charged_usd;
+      if (usd !== undefined) spent[name] = usd;
+    }),
+  );
+
   const byId = new Map(checked.map((r) => [r.id, r]));
   const merged = all.map((r) => byId.get(r.id) ?? r).sort((x, y) => Number(y.checked.presence) - Number(x.checked.presence) || y.lead_score - x.lead_score);
-  const leads = toPitch(merged);
+  const leads = comparable ? toPitch(merged, config.includeGroups) : [];
   const pitch = new Set(leads.map((r) => r.id));
   const rows = merged.sort((x, y) => Number(pitch.has(y.id)) - Number(pitch.has(x.id)) || Number(y.checked.presence) - Number(x.checked.presence) || y.lead_score - x.lead_score || (y.ai?.named_in ?? 0) - (x.ai?.named_in ?? 0));
   const out: Outcome = { config, ai: asked.result, rows, leads, spent, notes };

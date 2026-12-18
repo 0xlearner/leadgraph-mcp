@@ -211,6 +211,8 @@ describe("who to pitch", () => {
   it("a page of a bigger site is likely a group's branch", () => {
     const g = fromPlaces([place("a", "North Clinic", "1 A St", { website: "https://bighealth.test/locations/north" }), place("b", "Jane Roe MD", "2 A St", { website: "https://janeroe.test/contact" }), place("c", "Own Site", "3 A St", { website: "https://own.test/" })] as any);
     expect([...groupLocations(g)]).toEqual(["a"]);
+    const desk = fromPlaces(["x", "y", "z"].map((id) => place(id, `Dr. ${id}`, `${id} St`, { phone: id === "x" ? "(555) 010-0009" : "+1 555-010-0009" })) as any);
+    expect(groupLocations(desk).size).toBe(3); // one front desk for three listings
   });
 
   it("another trade is no case, and two offices of a firm are one", () => {

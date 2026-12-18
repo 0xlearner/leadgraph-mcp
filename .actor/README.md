@@ -18,7 +18,7 @@ A pitch sentence from a real run:
 
 ## Why it isn't just "not in ChatGPT"
 
-AI answers leave out most businesses, so being left out is no reason to pitch by itself. **Worth pitching** means the business does this trade (by its Google categories), no answer named it, and its rating and reviews compare well with the businesses that were named.
+AI answers leave out most businesses, so being left out is no reason to pitch by itself. **Worth pitching** means the business does this trade (by its Google categories), no answer named it, and its rating is about as good as the businesses that were named. Best case first: more reviews and a better rating score higher. Branches of hospital groups and chains are left out unless you ask for them, since nobody there can buy from you.
 
 - **named**: the name matches, and so does the address, phone, website or exact Google rating. Or the name is distinctive enough that only one business has it
 - **unclear**: an answer names something that may be it, such as another branch. These are never called left out

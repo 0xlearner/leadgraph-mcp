@@ -44,6 +44,12 @@
       "description": "Also look for who runs each of them on LinkedIn (public pages).",
       "default": true
     },
+    "includeGroups": {
+      "title": "Include branches of larger groups",
+      "type": "boolean",
+      "description": "Also pitch listings that look like one branch of a hospital group, chain or franchise. Off by default: the decision is made elsewhere.",
+      "default": false
+    },
     "maxCostUsd": {
       "title": "Maximum cost of the steps (USD)",
       "type": "number",

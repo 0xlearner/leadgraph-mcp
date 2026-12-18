@@ -61,6 +61,20 @@ describe("store actor", () => {
     expect(t.charged).toEqual(["lead-report"]);
   });
 
+  it("counts charges that are booked after a step ends", async () => {
+    const t = setup(INPUT);
+    const plain = t.p.fetch!;
+    let reads = 0;
+    t.p.fetch = async (url, init) => {
+      const res = await plain(url, init);
+      if (!url.includes("/actor-runs/run2")) return res;
+      const body = (await res.json()) as any;
+      body.data.chargedEventCounts = { "answer-chatgpt": ++reads > 2 ? 10 : 0 };
+      return new Response(JSON.stringify(body));
+    };
+    expect((await run(t.p)).spent.ai).toBe(0.15);
+  });
+
   it("a restarted run starts nothing twice and adds no rows twice", async () => {
     const t = setup(INPUT);
     await run(t.p);
@@ -120,7 +134,9 @@ describe("store actor", () => {
   });
 
   it("two offices of one company are one lead", () => {
-    const row = (id: string, phone: string, website: string) => ({ id, phone, website, ai: { status: "left_out", opportunity: 1 } }) as any;
+    const row = (id: string, phone: string, website: string) => ({ id, phone, website, flags: id === "g" ? ["ai_group_location"] : [], ai: { status: "left_out", opportunity: 1 } }) as any;
+    const branch = [row("g", "+1 512-555-0122", "https://big.test/locations/x")];
+    expect([toPitch(branch).length, toPitch(branch, true).length]).toEqual([0, 1]);
     expect(toPitch([row("a", "+1 512-555-0100", "https://www.acme.test/a"), row("b", "+1 512-555-0199", "https://acme.test/b"), row("c", "(512) 555-0100", "https://other.test"), row("d", "+1 512-555-0111", "https://d.test")]).map((r) => r.id)).toEqual(["a", "d"]);
   });
 
