@@ -27,6 +27,8 @@ AI answers leave out most businesses, so being left out is no reason to pitch by
 
 ## What it costs
 
+This Actor charges **$0.25 per finished report**. If too few answers name any business to call anyone left out, the report is free.
+
 Each step is a separate Actor run on your account, billed at that Actor's own price:
 
 | Step | Actor | Typical cost |
@@ -36,7 +38,7 @@ Each step is a separate Actor run on your account, billed at that Actor's own pr
 | Websites and emails for 10 | Business Presence | $0.08 |
 | Decision-makers for 10 | LinkedIn Scraper | $0.30 |
 
-That is about **$0.85** for a default run. **Maximum cost of the steps** in the form covers all four: the run stops before spending anything if the first two could exceed it, and skips contact steps that don't fit. Apify's own "maximum cost per run" setting doesn't count these steps.
+That is about **$0.85** for a default run, **$1.10 with the report**. **Maximum cost of the steps** in the form covers all four: the run stops before spending anything if the first two could exceed it, and skips contact steps that don't fit. Apify's own "maximum cost per run" setting doesn't count these steps.
 
 ## How long it takes
 
