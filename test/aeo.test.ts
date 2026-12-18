@@ -211,6 +211,10 @@ describe("who to pitch", () => {
   it("a page of a bigger site is likely a group's branch", () => {
     const g = fromPlaces([place("a", "North Clinic", "1 A St", { website: "https://bighealth.test/locations/north" }), place("b", "Jane Roe MD", "2 A St", { website: "https://janeroe.test/contact" }), place("c", "Own Site", "3 A St", { website: "https://own.test/" })] as any);
     expect([...groupLocations(g)]).toEqual(["a"]);
+    const site = (website: string) => groupLocations(fromPlaces([place("p", "P", "1 P St", { website })] as any)).size;
+    expect(["https://h.test/ourdoctors/15-jane", "https://h.test/primary-care-locations/az/north", "https://h.test/our-locations/", "https://h.test/our-doctors"].map(site)).toEqual([1, 1, 0, 0]);
+    const desk = fromPlaces(["x", "y", "z"].map((id) => place(id, `Dr. ${id}`, `${id} St`, { phone: id === "x" ? "(555) 010-0009" : "+1 555-010-0009" })) as any);
+    expect(groupLocations(desk).size).toBe(3); // one front desk for three listings
   });
 
   it("another trade is no case, and two offices of a firm are one", () => {
@@ -323,6 +327,12 @@ describe("check_ai_visibility", () => {
     const audit = (await t.call("lead_profile", { job_id: v.body.job_id, business_id: site.id })).body.next_steps[0];
     expect(audit).toMatchObject({ call: "content_gaps", arguments: { prompts: [good], country: "US" }, estimate_usd_about: 0.11 });
     expect(audit.arguments.brand_domains).toHaveLength(1);
+    expect(audit.arguments.reuse).toBeUndefined(); // CiteScope can't read another actor's run
+    // answers from a CiteScope job: the audit works on the same ones
+    const w = await t.call("check_ai_visibility", { job_id: b.body.job_id, reuse: "0123456789ab" });
+    const cheap = (await t.call("lead_profile", { job_id: w.body.job_id, business_id: site.id })).body.next_steps[0];
+    expect(cheap).toMatchObject({ arguments: { prompts: [good], reuse: "0123456789ab", country: "US" }, estimate_usd_about: 0.05 });
+    expect(cheap.arguments.engines).toBeUndefined();
   });
 
   it("which stored questions count: this trade, this place, about no one business", () => {

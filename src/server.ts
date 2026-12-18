@@ -637,7 +637,7 @@ export function createServer(opts: ServerOptions): McpServer {
           const use = reusable(rows, leads, trade, place, prompts?.map((p) => p.trim()), country);
           if (!use.answers) return fail(`That run has no ChatGPT or Google answers to questions about "${trade}" in ${place} (country ${use.country}). To use others, pass them as prompts. It asked: ${use.ignored.slice(0, 5).map((p) => `"${p}"`).join(", ") || "nothing readable"}.`);
           const { ignored, answers, ...params } = use;
-          const job: Job = { v: 1, kind: "ai_visibility", runs: [{ id: run.id, ds: run.datasetId, actor: "answers", role: "answers" }], params: { niche: trade, location: place, ...params, reused: true }, createdAt: new Date().toISOString(), base };
+          const job: Job = { v: 1, kind: "ai_visibility", runs: [{ id: run.id, ds: run.datasetId, actor: "answers", role: "answers" }], params: { niche: trade, location: place, ...params, reused: true, ...(isCitescopeJob(reuse) && { citescope_job: reuse }) }, createdAt: new Date().toISOString(), base };
           return status(job, 0, { estimate_usd: 0, reused: { answers, questions: params.prompts, questions_not_used: ignored.slice(0, 10) } });
         }
         const plan = {

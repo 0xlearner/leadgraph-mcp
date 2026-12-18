@@ -1,0 +1,114 @@
+{
+  "title": "Local AI Visibility Leads",
+  "description": "A trade and a place. The run finds the businesses on Google Maps, asks the AI engines the questions customers ask, and looks up contacts only for the businesses worth pitching.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "niche": {
+      "title": "Trade",
+      "type": "string",
+      "editor": "textfield",
+      "description": "What customers would type: 'roofer', 'family lawyer', 'emergency dentist'.",
+      "prefill": "family lawyer",
+      "minLength": 2,
+      "maxLength": 60
+    },
+    "location": {
+      "title": "Place",
+      "type": "string",
+      "editor": "textfield",
+      "description": "City and state or country: 'Phoenix, AZ', 'Leeds, UK'.",
+      "prefill": "Phoenix, AZ",
+      "minLength": 2,
+      "maxLength": 80
+    },
+    "maxBusinesses": {
+      "title": "Businesses to compare",
+      "type": "integer",
+      "description": "How many businesses with a website to take from Google Maps. The AI questions cost the same however many there are. A Maps search gives about 120 at most.",
+      "default": 50,
+      "minimum": 10,
+      "maximum": 300
+    },
+    "maxContacts": {
+      "title": "Contacts for at most",
+      "type": "integer",
+      "description": "Look up emails and people for at most this many of the businesses worth pitching, best case first. 0 skips contacts.",
+      "default": 10,
+      "minimum": 0,
+      "maximum": 100
+    },
+    "decisionMakers": {
+      "title": "Find decision-makers",
+      "type": "boolean",
+      "description": "Also look for who runs each of them on LinkedIn (public pages).",
+      "default": true
+    },
+    "includeGroups": {
+      "title": "Include branches of larger groups",
+      "type": "boolean",
+      "description": "Also pitch listings that look like one branch of a hospital group, chain or franchise. Off by default: the decision is made elsewhere.",
+      "default": false
+    },
+    "maxCostUsd": {
+      "title": "Maximum cost of the steps (USD)",
+      "type": "number",
+      "editor": "number",
+      "description": "The steps run as separate Actors on your account and are billed there, so this run's own maximum cost doesn't cover them: this field does. A step that could go over it isn't started.",
+      "default": 2,
+      "minimum": 0.1,
+      "maximum": 100
+    },
+    "engines": {
+      "title": "AI engines",
+      "type": "array",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "chatgpt",
+          "google-ai-mode",
+          "google-ai-overview"
+        ],
+        "enumTitles": [
+          "ChatGPT",
+          "Google AI Mode",
+          "Google AI Overviews"
+        ]
+      },
+      "uniqueItems": true,
+      "default": [
+        "chatgpt",
+        "google-ai-mode"
+      ],
+      "description": "AI Overviews often show nothing for local searches.",
+      "sectionCaption": "Questions"
+    },
+    "runsPerQuestion": {
+      "title": "Times each question is asked",
+      "type": "integer",
+      "description": "Answers differ from one time to the next. At least 8 answers must name businesses before anyone is called left out.",
+      "default": 2,
+      "minimum": 1,
+      "maximum": 5
+    },
+    "questions": {
+      "title": "Your own questions",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Instead of the five built ones ('best roofer in Dallas, TX' and similar). Up to 10.",
+      "maxItems": 10
+    },
+    "country": {
+      "title": "Country to ask from",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Two letters, e.g. US or GB. Default: from the businesses' addresses.",
+      "pattern": "^[A-Za-z]{2}$"
+    }
+  },
+  "required": [
+    "niche",
+    "location"
+  ]
+}

@@ -38,16 +38,18 @@ function day(iso: string | null): string | null {
   return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : null;
 }
 
-const LOCATION_PAGE = /\/(?:locations?|find-a-[\w-]+|service-areas?|clinics?|venues?|our-providers|providers?|doctors?|pcg|branch(?:es)?|stores?)\/[^/?#]/i;
+const LOCATION_PAGE = /\/(?:(?:[\w-]+-)?locations?|find-a-[\w-]+|service-areas?|clinics?|venues?|our-providers|providers?|physicians?|(?:our-?)?doctors?|pcg|branch(?:es)?|stores?)\/[^/?#]/i;
 
 /**
  * Likely a branch of a larger group, where nobody local decides: its website is
- * one page of a bigger site, or three listings or more share that site. A hint only.
+ * one page of a bigger site, or three listings or more share that site or a phone
+ * number (a health system's doctors, each listed with the same front desk). A hint only.
  */
 export function groupLocations(leads: Lead[]): Set<string> {
   const n = new Map<string, number>();
-  for (const l of leads) if (l.domain) n.set(l.domain, (n.get(l.domain) ?? 0) + 1);
-  return new Set(leads.filter((l) => LOCATION_PAGE.test(l.website ?? "") || (l.domain && n.get(l.domain)! >= 3)).map((l) => l.id));
+  const keys = (l: Lead) => [l.domain, l.phone?.replace(/\D/g, "").slice(-9)].filter((k): k is string => !!k);
+  for (const l of leads) for (const k of keys(l)) n.set(k, (n.get(k) ?? 0) + 1);
+  return new Set(leads.filter((l) => LOCATION_PAGE.test(l.website ?? "") || keys(l).some((k) => n.get(k)! >= 3)).map((l) => l.id));
 }
 
 /** 0-1: rating and reviews against the typical named business (both at least as good = 1). */

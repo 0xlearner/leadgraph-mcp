@@ -1,0 +1,6 @@
+# The Store actor local-ai-visibility-leads (.actor/, src/actor/). HTTP only, no browser.
+FROM apify/actor-node:22
+COPY --chown=myuser package.json package-lock.json tsconfig.json ./
+COPY --chown=myuser src ./src
+RUN npm ci --include=dev --no-audit --no-fund && npm prune --omit=dev --no-audit --no-fund
+CMD ["node", "dist/actor/main.js"]

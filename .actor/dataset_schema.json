@@ -1,0 +1,180 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Leads",
+      "transformation": {
+        "fields": [
+          "rank",
+          "name",
+          "worthPitching",
+          "aiStatus",
+          "namedIn",
+          "answers",
+          "pitchLine",
+          "score",
+          "email",
+          "phone",
+          "decisionMaker",
+          "decisionMakerRole",
+          "decisionMakerConfidence",
+          "decisionMakerLinkedin",
+          "website",
+          "rating",
+          "reviews",
+          "topCompetitor",
+          "topCompetitorNamedIn",
+          "evidenceUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "rank": {
+            "label": "#",
+            "format": "number"
+          },
+          "name": {
+            "label": "Business",
+            "format": "text"
+          },
+          "worthPitching": {
+            "label": "Worth pitching",
+            "format": "boolean"
+          },
+          "aiStatus": {
+            "label": "AI status",
+            "format": "text"
+          },
+          "namedIn": {
+            "label": "Named in",
+            "format": "number"
+          },
+          "answers": {
+            "label": "Of answers",
+            "format": "number"
+          },
+          "pitchLine": {
+            "label": "Pitch sentence",
+            "format": "text"
+          },
+          "score": {
+            "label": "Score",
+            "format": "number"
+          },
+          "email": {
+            "label": "Email",
+            "format": "text"
+          },
+          "phone": {
+            "label": "Phone",
+            "format": "text"
+          },
+          "decisionMaker": {
+            "label": "Decision-maker",
+            "format": "text"
+          },
+          "decisionMakerRole": {
+            "label": "Role",
+            "format": "text"
+          },
+          "decisionMakerConfidence": {
+            "label": "Confidence",
+            "format": "text"
+          },
+          "decisionMakerLinkedin": {
+            "label": "LinkedIn",
+            "format": "link"
+          },
+          "website": {
+            "label": "Website",
+            "format": "link"
+          },
+          "rating": {
+            "label": "Rating",
+            "format": "number"
+          },
+          "reviews": {
+            "label": "Reviews",
+            "format": "number"
+          },
+          "topCompetitor": {
+            "label": "Named instead",
+            "format": "text"
+          },
+          "topCompetitorNamedIn": {
+            "label": "Competitor named in",
+            "format": "number"
+          },
+          "evidenceUrl": {
+            "label": "Saved answer",
+            "format": "link"
+          }
+        }
+      }
+    },
+    "visibility": {
+      "title": "AI visibility",
+      "transformation": {
+        "fields": [
+          "rank",
+          "name",
+          "aiStatus",
+          "namedIn",
+          "answers",
+          "rating",
+          "reviews",
+          "topCompetitor",
+          "topCompetitorNamedIn",
+          "evidenceUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "rank": {
+            "label": "#",
+            "format": "number"
+          },
+          "name": {
+            "label": "Business",
+            "format": "text"
+          },
+          "aiStatus": {
+            "label": "AI status",
+            "format": "text"
+          },
+          "namedIn": {
+            "label": "Named in",
+            "format": "number"
+          },
+          "answers": {
+            "label": "Of answers",
+            "format": "number"
+          },
+          "rating": {
+            "label": "Rating",
+            "format": "number"
+          },
+          "reviews": {
+            "label": "Reviews",
+            "format": "number"
+          },
+          "topCompetitor": {
+            "label": "Named instead",
+            "format": "text"
+          },
+          "topCompetitorNamedIn": {
+            "label": "Competitor named in",
+            "format": "number"
+          },
+          "evidenceUrl": {
+            "label": "Saved answer",
+            "format": "link"
+          }
+        }
+      }
+    }
+  }
+}

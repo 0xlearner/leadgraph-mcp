@@ -133,7 +133,7 @@ Most businesses are left out of AI answers, so that alone says little. `strong_b
 **With [CiteScope](https://apify.com/nextgensda/citescope)** (a separate MCP server: citations, share of voice, content gaps):
 
 - Answers you already paid for there can be used here for free: `check_ai_visibility(job_id, reuse: "<CiteScope job_id or citescope-worker run id>")`. Only its ChatGPT and Google answers to questions about this trade in this city count; pass `prompts` to choose others. The answers keep their own date, which the pitch line states.
-- `lead_profile` gives the CiteScope `content_gaps` call for that business, with the questions, its site and its competitors filled in (about $0.33): which pages the engines cite, and where its own are missing.
+- `lead_profile` gives the CiteScope `content_gaps` call for that business, with the questions, its site and its competitors filled in (about $0.33, or $0.05 when the answers came from a CiteScope job: it then reuses that job): which pages the engines cite, and where its own are missing.
 
 To pay for contacts only where there's a case: `check_ai_visibility` → `check_presence(pick: ai_left_out)` → `find_decision_makers` → `lead_sheet(focus: aeo_agency)`. Flags: `ai_left_out_but_strong`, `ai_names_a_weaker_competitor`, `ai_cites_but_does_not_name`, `ai_match_unclear`, `ai_other_trade`, `ai_group_location` (likely a branch of a larger group). To choose the businesses yourself, pass `check_presence(business_ids: [...])`. Worked examples: [family lawyers](examples/aeo-agency.md), [medical practices](examples/medical-billing-ai.md).
 
