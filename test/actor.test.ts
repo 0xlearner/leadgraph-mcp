@@ -75,12 +75,13 @@ describe("store actor", () => {
     expect((await run(t.p)).spent.ai).toBe(0.15);
   });
 
-  it("a restarted run starts nothing twice and adds no rows twice", async () => {
+  it("a restarted run starts nothing twice, adds no rows twice and charges once", async () => {
     const t = setup(INPUT);
     await run(t.p);
     await run(t.p);
     expect(t.apify.started).toHaveLength(4);
     expect(t.pushed).toHaveLength(1);
+    expect(t.charged).toEqual(["lead-report"]);
   });
 
   it("refuses before spending when the first steps don't fit the maximum cost", async () => {
@@ -134,7 +135,8 @@ describe("store actor", () => {
   });
 
   it("two offices of one company are one lead", () => {
-    const row = (id: string, phone: string, website: string) => ({ id, phone, website, flags: id === "g" ? ["ai_group_location"] : [], ai: { status: "left_out", opportunity: 1 } }) as any;
+    const row = (id: string, phone: string, website: string) => ({ id, phone, website, rating: 4.8, flags: id === "g" ? ["ai_group_location"] : [], ai: { status: "left_out", opportunity: 1 } }) as any;
+    expect(toPitch([{ ...row("u", "+1 512-555-0133", "https://u.test"), rating: null }])).toEqual([]); // nothing to compare
     const branch = [row("g", "+1 512-555-0122", "https://big.test/locations/x")];
     expect([toPitch(branch).length, toPitch(branch, true).length]).toEqual([0, 1]);
     expect(toPitch([row("a", "+1 512-555-0100", "https://www.acme.test/a"), row("b", "+1 512-555-0199", "https://acme.test/b"), row("c", "(512) 555-0100", "https://other.test"), row("d", "+1 512-555-0111", "https://d.test")]).map((r) => r.id)).toEqual(["a", "d"]);
