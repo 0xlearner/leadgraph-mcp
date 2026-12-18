@@ -1,8 +1,18 @@
 # Local AI Visibility Leads: good businesses that ChatGPT leaves out
 
+![Local AI Visibility Leads: which family lawyers AI answers name in Phoenix, and a 4.9-star firm named in none of 18](https://api.apify.com/v2/key-value-stores/0TIEB8EtOzEGFuuPV/records/banner-3c38050342.png?signature=18uke9Djm7kCNyCwGZiis)
+
 Type a trade and a city. This Actor finds the businesses on Google Maps, asks **ChatGPT** and **Google AI Mode** the questions customers ask ("best family lawyer in Phoenix, AZ"), and shows **which businesses the answers name, which they leave out, and who is named instead**. For the ones worth pitching it looks up the business email, the phone number and who runs the place, and writes one sentence you can use.
 
-Made for agencies that sell **AEO / GEO** (answer engine and generative engine optimization), local SEO and reviews.
+Made for agencies that sell **AEO / GEO** (answer engine and generative engine optimization), local SEO and reviews. It also works as a **lead list with a reason to call** for anyone who sells to local businesses.
+
+### Example: leads for a medical billing company
+
+Set the trade to `family doctor` and the place to your city. You get the independent practices (branches of hospital groups are skipped), their phone numbers, the emails they publish and, if you want, who runs them. Open with what they care about, then make your own offer:
+
+> "We asked ChatGPT and Google for a family doctor in Houston. They named two practices near you with fewer reviews, and not yours. We handle billing for independent practices, so you have time to fix things like that."
+
+Use the counts and the date from the report instead of "two". Change the trade to `pediatrician`, `dentist` or `physical therapist` for other specialties.
 
 ## What you get
 

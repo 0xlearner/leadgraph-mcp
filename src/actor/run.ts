@@ -96,6 +96,7 @@ type StepName = "businesses" | "ai" | "presence" | "people";
 interface State {
   jobs: Partial<Record<StepName, string>>;
   pushed?: boolean;
+  charged?: boolean;
 }
 
 export interface Outcome {
@@ -107,7 +108,7 @@ export interface Outcome {
   notes: string[];
 }
 
-const worth = (r: SheetRow) => r.ai?.status === "left_out" && r.ai.opportunity >= WORTH;
+const worth = (r: SheetRow) => r.ai?.status === "left_out" && r.ai.opportunity >= WORTH && r.rating !== null;
 
 /** The ones worth pitching, one row per company: two offices share a phone or a website. Keeps the first. Branches of a larger group only if asked: nobody there decides. */
 export function toPitch(rows: SheetRow[], groups = false): SheetRow[] {
@@ -296,7 +297,11 @@ export async function run(p: Platform): Promise<Outcome> {
     state.pushed = true;
     await p.set("STATE", state);
   }
-  if (enough) await p.charge("lead-report");
+  if (enough && !state.charged) {
+    await p.charge("lead-report");
+    state.charged = true; // Apify's idempotency key only holds for 3 minutes; a run can be resurrected days later
+    await p.set("STATE", state);
+  }
   await p.status(
     enough
       ? `${rows.length} businesses: AI names ${out.ai.named}, ${out.leads.length} worth pitching, contacts checked for ${checked.length}. Open REPORT.html${notes.length ? ` (${notes.length} note${notes.length > 1 ? "s" : ""})` : ""}`
