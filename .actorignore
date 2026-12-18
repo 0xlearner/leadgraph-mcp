@@ -1,0 +1,11 @@
+.git
+.github
+.wrangler
+.env*
+.dev.vars
+dist
+examples
+node_modules
+scripts
+storage
+test

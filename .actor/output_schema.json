@@ -1,0 +1,34 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Local AI Visibility Leads output",
+  "description": "A report page, the list behind it, and the run's summary.",
+  "type": "object",
+  "properties": {
+    "report": {
+      "type": "string",
+      "title": "Report (HTML)",
+      "description": "Who to pitch, with one sentence each, who AI names instead, and the sites the engines read.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/REPORT.html"
+    },
+    "leads": {
+      "type": "string",
+      "title": "Leads",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    },
+    "csv": {
+      "type": "string",
+      "title": "Leads (CSV)",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview&format=csv&attachment=true"
+    },
+    "visibility": {
+      "type": "string",
+      "title": "AI visibility of every business",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=visibility"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Summary (JSON)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+    }
+  }
+}
