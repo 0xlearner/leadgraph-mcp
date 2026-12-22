@@ -2,13 +2,13 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.0xlearner/leadgraph-mcp",
   "title": "leadgraph",
-  "description": "Local lead generation: businesses, their websites and social activity, and decision-makers.",
+  "description": "Local and B2B leads: businesses, decision-makers, AI answer gaps, contact freshness and signals.",
   "repository": {
     "url": "https://github.com/0xlearner/leadgraph-mcp",
     "source": "github"
   },
   "websiteUrl": "https://github.com/0xlearner/leadgraph-mcp",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "remotes": [
     {
       "type": "streamable-http",
