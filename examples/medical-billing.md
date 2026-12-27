@@ -54,3 +54,4 @@ I can export this as a CSV for your CRM at no cost.
 
 - The run hit the Claude plan's usage limit after its last tool call; the session was resumed to write the answer (no new tool calls).
 - Claude caught a wrong match: for "Houston Family Practice" the server linked a physician who works at *West Houston* Family Practice, another clinic. A name made only of the city and trade words now has to appear as a whole phrase, not just share its words ("West Houston Family Practice" no longer matches).
+- **Correction (2026-12-27):** Camille Goff MD, first in the table, is a poor lead for a billing company. The practice's website says it is part of Privia, a medical group that offers its doctors billing services. The run removed hospital groups and chains but didn't check who handles the billing. Before you call, look on each website for a larger medical group.
