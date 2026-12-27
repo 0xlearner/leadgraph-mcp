@@ -41,6 +41,8 @@ Half of the first ten picked by `ai_left_out` belong to groups such as Kelsey-Se
 
 The score ranks the AI visibility case, so practices with few reviews come last. For billing alone, sort by contact instead (`focus: b2b_sales`). BellaireCare is direct primary care, which usually doesn't bill insurance: ask before pitching claims work.
 
+**Correction (2026-12-27):** Camille Goff MD, second in the table, is a poor lead for a billing company. The practice's website says it is part of Privia, a medical group that offers its doctors billing services. Neither the score nor `ai_group_location` shows this, so look on each website for a larger medical group before you call.
+
 An opening line, for the first one:
 
 > On December 17, 2026 we asked ChatGPT and Google AI Mode 5 questions like "best family doctor in Houston, TX", twice each. Of the 18 answers that named businesses, none named Fairway Medical Clinic; at least 3 named Greater Heights Family Medical Clinic (4.3 stars from 54 Google reviews; Fairway Medical Clinic has 4.7 stars from 236).
